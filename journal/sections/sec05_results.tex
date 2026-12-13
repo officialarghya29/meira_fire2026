@@ -37,18 +37,54 @@ Bonferroni correction. On the proposed metrics MEIRA-full reaches
 XAIR@10 = 0.894$\pm$0.007 and 0.886$\pm$0.010, with MDS = 1.000$\pm$0.000 on
 both datasets. \Cref{fig:sota} plots the four ranking-quality metrics:
 MEIRA-full tops every panel, and its ten-seed error bars stay clear of the
-best baseline on both datasets.
+best baseline on both datasets. \Cref{fig:novel} separates the two proposed
+metrics across the four MEIRA variants, \Cref{fig:seedvar} shows the per-seed
+spread behind every mean in the leaderboard, and \Cref{fig:metricrel} relates
+XAIR@10 to nDCG@10 over the same ten seeds.
 
 \input{sections/tab_sota-agent}
 \input{sections/tab_sota-cross}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/leaderboard.png}
+\caption{Leaderboard on the four ranking metrics, FIRE-AgentIR-2026 (a) and
+FIRE-CrossLingIR-2026 (b). Bars are ten-seed means and whiskers are one
+standard deviation. MEIRA-full is the highest bar in every metric group of both
+panels, and its error bars do not overlap those of ColBERT-like.}
+\label{fig:sota}
+\end{figure*}
+
 \begin{figure}[tb]
 \centering
-\includegraphics[width=\textwidth]{figures/s10/sota1_leaderboard_bars.png}
-\caption{Mean F1, nDCG@10, MAP and MRR of the five systems on
-FIRE-AgentIR-2026 (top) and FIRE-CrossLingIR-2026 (bottom), with ten-seed
-error bars. The star marks the best system in each panel.}
-\label{fig:sota}
+\includegraphics[width=\textwidth]{figures/novel_metrics.png}
+\caption{The two proposed metrics for the four MEIRA variants, ten-seed means
+with one standard deviation. (a) XAIR@10 falls to 0.00 once the attribution
+head is removed, and stays near 0.89 otherwise. (b) MDS falls to 0.00 once
+the memory bank is removed. The bars separate the components that the ranking
+metrics do not see.}
+\label{fig:novel}
+\end{figure}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/seed_variance.png}
+\caption{F1 for all eight systems over the ten evaluation seeds, with the
+mean marked. MEIRA-full sits above every baseline on every seed of both
+datasets, so the ordering of \Cref{tab:sota-agent,tab:sota-cross} does not
+rest on a lucky seed.}
+\label{fig:seedvar}
+\end{figure}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/metric_relation.png}
+\caption{nDCG@10 against XAIR@10 for MEIRA-full over the ten seeds, with the
+dashed line $y=x$. The two metrics move together (Pearson $r = 0.968$ on
+FIRE-AgentIR-2026 and $0.831$ on FIRE-CrossLingIR-2026), which is expected
+because XAIR@K mixes nDCG@K in with the explanation term. The near-constant
+gap above the diagonal is the explanation component itself.}
+\label{fig:metricrel}
 \end{figure}
 
 \subsection{Ablation of the three components}
@@ -94,7 +130,7 @@ XAI head collapses XAIR@10 by construction, and decay sits second throughout.
 
 \begin{figure}[tb]
 \centering
-\includegraphics[width=\textwidth]{figures/s10/abl2_delta_heatmap.png}
+\includegraphics[width=\textwidth]{figures/ablation.png}
 \caption{Delta (full model minus ablated variant) per removed component
 across the seven metrics on FIRE-AgentIR-2026 (left) and
 FIRE-CrossLingIR-2026 (right). Darker cells mark the largest drops.}

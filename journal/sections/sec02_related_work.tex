@@ -87,7 +87,9 @@ reported. Neither property is visible to a standard graded-relevance metric.
 
 MEIRA is an agentic retrieval system (Section~\ref{sec:rw-agentic}) built
 around memory with forgetting (Section~\ref{sec:rw-memory}) and
-explainability (Section~\ref{sec:rw-xai}). I read its results against
+explainability (Section~\ref{sec:rw-xai}). \Cref{tab:related} sets the four
+capabilities side by side. The table is compiled from the descriptions in the
+cited papers, not from an audit of their code. I read its results against
 benchmarks that stress hard negatives and cross-lingual retrieval
 (Sections~\ref{sec:rw-classical}, \ref{sec:rw-agentic}
 and~\ref{sec:rw-hardneg}). No single mechanism here is new; all three exist in
@@ -96,3 +98,32 @@ and the way it is measured. XAIR@K and MDS put explainability and memory use
 on the leaderboard as reported quantities, and
 Sections~\ref{sec:results}--\ref{sec:rob} hold the resulting claims to paired
 tests, multiplicity correction and a threshold sweep.
+
+\begin{table}[tb]
+\centering
+\footnotesize
+\caption{Capability comparison of the systems discussed in
+Sections~\ref{sec:rw-classical}--\ref{sec:rw-memory}. State across turns
+means that retrieval or dialogue state persists inside a session; forgetting
+means that stored state is down-weighted over time; explanation means that
+each returned document carries a reason; multi-turn IR means that the system
+is scored on conversational retrieval pools. Compiled from the cited
+descriptions only.}
+\label{tab:related}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{5.1cm}cccc}
+\toprule
+System family & \begin{tabular}[t]{@{}c@{}}State across\\turns\end{tabular}
+& Forgetting
+& \begin{tabular}[t]{@{}c@{}}Explanation\\per document\end{tabular}
+& \begin{tabular}[t]{@{}c@{}}Multi-turn\\IR evaluation\end{tabular} \\
+\midrule
+Lexical and dense retriever & -- & -- & -- & -- \\
+Retrieval-augmented generation & -- & -- & -- & -- \\
+MemGPT \citep{packer2023memgpt} & \checkmark & -- & -- & -- \\
+Generative Agents \citep{park2023generative} & \checkmark & recency-weighted & -- & -- \\
+MemoryBank \citep{zhong2024memorybank} & \checkmark & Ebbinghaus curve & -- & -- \\
+\textbf{MEIRA (this paper)} & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}

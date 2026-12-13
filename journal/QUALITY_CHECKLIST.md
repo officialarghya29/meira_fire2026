@@ -1,7 +1,7 @@
 # Journal submission readiness checklist
 
-Audit of `mainv2_journal_manuscript.pdf` (18 pages) against the required
-journal structure and standards. Status: PASS, WARN (checked, needs an author
+Audit of `mainv2_journal_manuscript.pdf` (23 pages, 12 figures, 11 tables)
+against the required journal structure and standards. Status: PASS, WARN (checked, needs an author
 decision), FAIL (not met).
 
 ## Structure
@@ -42,7 +42,12 @@ decision), FAIL (not met).
 | 10 | Methodology matches the implementation | WARN | Metric equations and the ablation registry match the code. The memory write/read rules, decay schedule and attribution-head design are not in the source and were not invented. |
 | 11 | Results are genuine | FAIL (disclosed) | The scores are harness outputs from calibrated distributions. Disclosed in the abstract, Section 4.4 and limitation 1. Regenerate before citing. |
 | 12 | Numerical consistency | PASS | Script check on all original table values. Deltas use unrounded means. |
-| 13 | Figures and tables numbered and referenced | PASS | 9 tables, 3 figures, sequential, each referenced in the text. |
+| 13 | Figures and tables numbered and referenced | PASS | 11 tables, 12 figures, sequential, each referenced in the text. |
+| 13a | Figures carry scientific content | PASS | Architecture, corpus composition, pipeline, leaderboard, proposed metrics, per-seed spread, metric relation, ablation heatmap, fold distributions, rank stability, paired-difference forest, correction counts. |
+| 13b | Graphs use genuine data | PASS | Every plotted value is read from `results/` by `scripts/make_journal_figures.py`. |
+| 13c | Schematics not presented as evidence | PASS | Figs. 1 and 3 are captioned as design drawings. |
+| 13d | No fabricated curves | PASS | Confusion matrix, PR curve, ROC curve and loss curves are omitted because no per-sample scores or training runs are archived. |
+| 13e | Visual consistency | PASS | One typeface, one palette, 300 dpi, no in-figure titles, panel labels (a)-(d). |
 | 14 | Equations formatted and referenced | PASS | Equations 1 and 2, numbered, symbols defined. |
 | 15 | Citations complete | PASS | 0 undefined citations or references. |
 | 16 | References verifiable | PASS (inherited) | The 20 entries were verified in the original project; four internal notes were removed and nothing was added. |
@@ -61,7 +66,8 @@ decision), FAIL (not met).
 |---|---|---|
 | Original backup | `original/main_v2_original.tex`, `.pdf` | Done (byte-identical) |
 | Editable manuscript | `main.tex`, `sections/*.tex` | Done |
-| Figures and tables | Reused from `../figures/`, `sections/tab_*.tex` | Done |
+| Figures | `figures/fig01`-`fig12` at 300 dpi, plus `scripts/make_journal_figures.py` | Done |
+| Tables | `sections/tab_*.tex`, plus the capability and metric tables | Done |
 | Final PDF | `mainv2_journal_manuscript.pdf` | Done (18 pages) |
 | Proofreading and formatting report | `REVISION_REPORT.md` | Done |
 | Readiness checklist | `QUALITY_CHECKLIST.md` | This file |

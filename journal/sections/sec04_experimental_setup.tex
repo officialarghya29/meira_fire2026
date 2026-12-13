@@ -40,6 +40,8 @@ and transliteration noise. Negatives come from a sibling topic with probability
 corpora as the builders report them. Both carry a realistic
 positive-to-negative skew, and with roughly 1.6 to 1.8 hard negatives per
 positive the ranking task stays non-trivial for a lexical baseline.
+\Cref{fig:bench} shows how the two corpora break down, together with the
+turn-difficulty rule that shapes the multi-turn set.
 
 \begin{table}[tb]
 \centering
@@ -66,6 +68,17 @@ Label noise & 0.05 & 0.06 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/benchmarks.png}
+\caption{(a) Composition of the two corpora, from the builder statistics in
+\Cref{tab:datasets}: positives, hard negatives drawn from a sibling topic, and
+easy negatives. (b) Share of a topic's core vocabulary that the generator
+keeps at turn $t$, computed from the rule $1-\min(0.07t,\,0.35)$; the dashed
+line is the 0.35 floor. Later turns therefore carry fewer distinctive terms.}
+\label{fig:bench}
+\end{figure}
+
 \textbf{Tokenisation.} Text is tokenised with a fixed vocabulary of 30,522
 tokens assigned deterministically, in BERT-style CLS/SEP framing
 (\texttt{[CLS]} = 1, \texttt{[SEP]} = 2, padding to 128). Input
@@ -74,6 +87,9 @@ concatenates query and document as \texttt{query [SEP] document}.
 
 \subsection{Evaluation protocol}
 \label{sec:setup-protocol}
+
+\Cref{fig:pipeline} traces the path from the builders to the reported tables,
+and the paragraphs below follow the same order.
 
 \textbf{Splits.} Samples are stratified by class into train, validation and
 test partitions at \textbf{70/15/15}, re-seeded for each evaluation seed. The
@@ -97,6 +113,16 @@ that threshold.
 \textbf{Archived outputs.} Each script writes to a configuration-named folder
 (\texttt{results/k10\_s10/}, \texttt{results/s10/}), so different
 configurations sit side by side and never overwrite each other.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.png}
+\caption{Evaluation pipeline. Both corpora are built at seed 42 and split per
+seed; all eight systems are scored on the same conversation pools, reduced to
+the 13 reported metrics, and compared with 28 paired tests per dataset and
+metric. Every stage is deterministic and every output is archived as JSON.}
+\label{fig:pipeline}
+\end{figure}
 
 \subsection{Systems evaluated}
 \label{sec:setup-models}
@@ -135,6 +161,46 @@ the no-memory variant also switches decay off, and its delta therefore carries
 decay's effect. The attributions are a lower bound rather than a clean
 decomposition. Models that have memory also record the slots they access,
 which is what MDS reads.
+
+\subsection{Reported metrics}
+\label{sec:setup-metrics}
+
+\Cref{tab:metrics} lists the 13 metrics that the tables report, with the
+implementation used for each. Six of them describe the ranked conversation
+pool (nDCG@5, nDCG@10, MAP, MAP@10, MRR, R-Prec); three describe the position
+of relevant documents at a shallow cutoff (P@5, P@10); three describe the
+relevance probabilities as a classifier (F1, AUC, AP); and two are the
+proposed metrics of Section~\ref{sec:method}. Relevance is binary and each
+query holds one positive, which is why P@5 and P@10 sit at their ceiling for
+every system (Section~\ref{sec:disc-limitations}).
+
+\begin{table}[tb]
+\centering
+\footnotesize
+\caption{The 13 reported metrics. Ranked metrics are computed per conversation
+over the pooled candidates and averaged over queries; classifier metrics use
+the relevance probabilities of the same runs. XAIR@10 and MDS are defined for
+the MEIRA variants only; the other eleven apply to every system.}
+\label{tab:metrics}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lp{0.72\textwidth}}
+\toprule
+Metric & Definition \\
+\midrule
+F1 & harmonic mean of precision and recall at the F1-optimal threshold \\
+AUC & area under the ROC curve from the relevance probabilities \\
+AP & average precision over the pooled candidates \\
+nDCG@5, nDCG@10 & DCG with gain $1/\log_2(i+2)$, divided by the ideal DCG \\
+MAP, MAP@10 & mean average precision over the pool, and over the top 10 \\
+MRR & mean reciprocal rank of the first relevant document \\
+R-Prec & precision at rank $R$, where $R$ is the number of relevant documents \\
+P@5, P@10 & share of relevant documents in the top 5 and top 10 \\
+XAIR@10 & Eq.~\ref{eq:xair}, with $w = 0.25$ \\
+MDS & Eq.~\ref{eq:mds}, with $S = 64$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Implementation and reproducibility}
 \label{sec:setup-implementation}

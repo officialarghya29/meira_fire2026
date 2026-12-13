@@ -21,6 +21,22 @@ family-wise error rate and stays more powerful than plain Bonferroni.
 reported as a stress test. ``Significant'' means corrected $p < \alpha$. A
 pair is \textbf{lost} when Holm passes it and Bonferroni does not.
 
+Because every test runs on ten paired observations, its power depends on how
+stable those ten values are. \Cref{fig:kfold} shows the spread of the five
+main scores of MEIRA-full across the ten cross-validation folds. The
+interquartile ranges are narrow next to the differences in
+\Cref{tab:sota-agent,tab:sota-cross}, which is why the paired tests reach such
+small $p$-values.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/kfold.png}
+\caption{Score distribution of MEIRA-full over the ten cross-validation
+folds, FIRE-AgentIR-2026 (a) and FIRE-CrossLingIR-2026 (b). Boxes span the
+interquartile range, the line marks the median, and circles are outliers.}
+\label{fig:kfold}
+\end{figure}
+
 \subsection{Holm against Bonferroni}
 \label{sec:rob-corr}
 
@@ -96,21 +112,36 @@ What matters here is what the table does not contain. Every comparison that
 involves \textbf{MEIRA-full}, including the one against the best baseline
 ColBERT-like, stays significant at $p < 0.0001$ after Bonferroni correction on
 every metric and dataset. The headline claim does not depend on the choice of
-correction.
+correction. \Cref{fig:forest} makes the same point per metric: the paired
+difference against the strongest baseline has a 95\% interval that lies
+entirely to the right of zero, on both datasets and all four ranking metrics.
 
 \Cref{fig:ordering} follows each system's rank across the four
 ranking-quality metrics and marks the adjacencies that remain non-significant
 after Holm, which are the places where the order could change. MEIRA-full
 holds rank 1 everywhere. BM25 against TF-IDF is the only fragile comparison.
 
-\begin{figure}[tb]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/k10_s10/ord1_ordering_stability_holm.png}
-\caption{Parallel coordinates of per-metric system ranks (left) and the rank
-matrix (right) on both datasets. Dashed lines mark systems involved in
-Holm-non-significant adjacencies.}
+\includegraphics[width=\textwidth]{figures/forest.png}
+\caption{Paired differences between MEIRA-full and ColBERT-like over the ten
+seeds, with 95\% confidence intervals ($df = 9$) and the paired $t$
+statistic. Every interval lies strictly right of zero. XAIR@10 is left out
+because the baseline has no attribution head, so the metric is undefined for
+it.}
+\label{fig:forest}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ordering.png}
+\caption{Rank stability across the four ranking metrics. (a), (c) rank paths
+of the eight systems, rank 1 at the top; (b), (d) the same ranks as a matrix,
+green for the best rank. Dashed paths mark systems in an adjacency that is
+not significant after Holm correction, which is BM25 against TF-IDF on MRR
+only. MEIRA-full holds rank 1 on every metric of both datasets.}
 \label{fig:ordering}
-\end{figure}
+\end{figure*}
 
 \subsection{Threshold sensitivity}
 \label{sec:rob-alpha}
@@ -140,4 +171,17 @@ at $p = 0.0946$. Altogether 14 pair-instances across the sweep are
 \textbf{$\alpha$-sensitive}, and \textbf{none of them involves MEIRA-full}.
 The unstable cases are the same two families plus a few tight gaps in the
 CrossLing ablation tier. No ordering direction ever flips; only the verdict
-does.
+does. \Cref{fig:alpha} shows the corrected counts at $\alpha = 0.05$ for the
+four ranking metrics, where the gap between Holm and Bonferroni is widest on
+MAP and on MRR.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/alpha.png}
+\caption{Significant pairs out of 28 at $\alpha = 0.05$ under the raw,
+Holm-corrected and Bonferroni-corrected $p$-values, per metric and dataset.
+Holm matches the raw verdicts throughout; Bonferroni is the only correction
+that drops pairs, and it drops them in the two fragile families of
+\Cref{tab:lost-pairs}.}
+\label{fig:alpha}
+\end{figure}

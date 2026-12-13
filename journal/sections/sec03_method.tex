@@ -31,6 +31,26 @@ $xai\_conf(d) \in [0,1]$ for each retrieved document $d$. The value is
 reported with the ranking and enters the explainability-adjusted score
 (Section~\ref{sec:method-xair}).
 
+\Cref{fig:arch} shows how the parts connect. A turn enters the ranker, the
+ranker reads from and writes to the memory bank, decay lowers the weight of
+old slots, and the attribution head supplies the confidence that travels with
+each returned document.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.png}
+\caption{Architecture of MEIRA. A conversation turn is tokenised into a
+fixed-vocabulary representation and scored by the relevance ranker against
+one positive and three negatives per turn. The ranker reads from and writes
+to the 64-slot episodic memory bank, and the decay mechanism down-weights
+slots that have gone stale. The attribution head attaches a confidence to
+each retrieved document; the ranked list carries that confidence, and XAIR@K
+(Eq.~1) consumes it. Dashed frame: the three components that are removed one
+at a time in Section~\ref{sec:results-ablation}. This is a design diagram,
+not a measurement.}
+\label{fig:arch}
+\end{figure*}
+
 The three components run together as \textbf{MEIRA-full}, and three variants
 remove one component each (Section~\ref{sec:setup-models}). Removing one at a
 time on the same data under the same protocol is what makes the contributions

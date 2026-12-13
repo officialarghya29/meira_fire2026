@@ -19,7 +19,7 @@ Authorship: single author, as requested.
 | `paper_references.bib` | Reference database (the same 20 entries, editorial notes removed) |
 | `figures/` | 12 figures, 300 dpi PNG, generated from the archived results |
 | `scripts/make_journal_figures.py` | Script that regenerates every figure from `results/` |
-| `mainv2_journal_manuscript.pdf` | Final PDF, 23 pages |
+| `mainv2_journal_manuscript.pdf` | Final PDF, 22 pages |
 | `REVISION_REPORT.md`, `QUALITY_CHECKLIST.md` | This report and the audit checklist |
 
 Build: `cd journal && tectonic main.tex`.
@@ -188,10 +188,48 @@ adding a PR curve and a confusion matrix takes one script.
   The entry renders correctly; the fields should be reconciled for a strict
   journal style.
 
-## 9. Verification
+## 9. Deep-scan pass
+
+A second pass checked the built PDF against the archived result files and the
+code, and corrected eight statements that did not survive the check.
+
+| What was checked | Result |
+|---|---|
+| All 114 defined leaderboard cells (13 metrics x 5 systems x 2 datasets, less the 16 `---` cells) | every value equals `sota.json` to three decimals |
+| All 56 ablation cells | every value equals `ablation.json` |
+| All 42 delta cells | every value equals the archived delta list |
+| Significance counts in Table 10 and the eight lost pairs in Table 11 | equal `alpha_sweep.json` and `correction_comparison.json` |
+| Prose gains (+0.087, +0.099, +0.032, +0.045, +0.027, +0.021) and the two relative gains | recomputed from unrounded means |
+| t statistics (20.120, 13.058) and the forest range (11.9-33.3) | recomputed from the ten per-seed values |
+| Spell check of the body against `aspell` (en_GB) | no genuine misspelling; all flags are proper nouns or technical terms |
+| Repeated words, double spaces, space before punctuation | none apart from a table cell, now fixed |
+
+Corrections made in this pass:
+
+1. Section 4.4 described three shallow-cutoff metrics but listed two (P@5, P@10).
+2. The Figure 4 caption and Section 5.1 said the error bars of MEIRA-full and
+   ColBERT-like never overlap. They do overlap on MRR, so both are now exact.
+3. Section 5.1 said BM25 is at or above TF-IDF on every ranking metric. BM25 is
+   below TF-IDF on AP (0.450 against 0.460), so the sentence now excludes AP.
+4. Section 6.2 said every other raw p-value is at most 0.001. The largest is
+   0.0011, so the sentence now names the eight dropped pairs instead.
+5. The Figure 5 caption said XAIR@10 "stays near 0.89" without the head
+   contribution. The archived values are 0.85 to 0.87.
+6. The Figure 6 caption now gives the narrowest per-seed lead (0.001).
+7. The figure pipeline box and the figures named their own table count (9); it
+   now matches the 11 tables in the paper.
+8. The blank page before the references is gone; the paper is 22 pages.
+
+Figures were re-inspected at 300 dpi for collisions. Fixed in the process: the
+memory-bank label touched the box border, the rank-matrix numbers sat black on
+dark red cells, the seed-variance tick labels crowded each other, the forest
+plot pushed its t labels outside the frame, and the pipeline stage text
+overflowed its box.
+
+## 10. Verification
 
 - `tectonic main.tex`: 0 errors, 0 overfull boxes, 0 undefined references or
-  citations. 23 pages.
+  citations. 22 pages.
 - Number fidelity: every numeric value of the original tables appears in the
   new PDF. The only script misses are hyphenation artefacts such as
   `0.0105--0.0458`.
@@ -202,10 +240,10 @@ adding a PR curve and a confusion matrix takes one script.
   leaderboard, the proposed-metric bars, the ablation heatmap, the rank
   paths, the forest plot and the reference list all render without clipping
   or overlap.
-- I did not read all 23 pages line by line. A final read-through by the
+- I did not read all 22 pages line by line. A final read-through by the
   author is still needed.
 
-## 10. Open issues
+## 11. Open issues
 
 1. **The scores are simulated.** The source says so in its limitations:
    `model_sim.py` draws scores from calibrated distributions and no trained

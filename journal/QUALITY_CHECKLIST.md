@@ -1,6 +1,6 @@
 # Journal submission readiness checklist
 
-Audit of `mainv2_journal_manuscript.pdf` (23 pages, 12 figures, 11 tables)
+Audit of `mainv2_journal_manuscript.pdf` (22 pages, 12 figures, 11 tables)
 against the required journal structure and standards. Status: PASS, WARN (checked, needs an author
 decision), FAIL (not met).
 

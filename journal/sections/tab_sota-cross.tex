@@ -3,11 +3,11 @@
 \scriptsize
 \caption{Leaderboard on FIRE-CrossLingIR-2026. First line in each cell: mean over ten seeds; second line: standard deviation. XAIR@10 and MDS are defined only for MEIRA variants (--- otherwise).}
 \label{tab:sota-cross}
-\setlength{\tabcolsep}{1.5pt}
+\setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccccccc}
 \toprule
-System & F1 & AUC & AP & nDCG@5 & nDCG@10 & MAP & MAP@10 & MRR & R-Prec & P@5 & P@10 & XAIR@10 & MDS \\
+System & F1 & AUC & AP & \begin{tabular}[c]{@{}c@{}}nDCG\\@5\end{tabular} & \begin{tabular}[c]{@{}c@{}}nDCG\\@10\end{tabular} & MAP & \begin{tabular}[c]{@{}c@{}}MAP\\@10\end{tabular} & MRR & R-Prec & P@5 & P@10 & \begin{tabular}[c]{@{}c@{}}XAIR\\@10\end{tabular} & MDS \\
 \midrule
 BM25 & \MV{0.464}{0.011} & \MV{0.580}{0.034} & \MV{0.369}{0.035} & \MV{0.814}{0.014} & \MV{0.817}{0.013} & \MV{0.747}{0.017} & \MV{0.747}{0.017} & \MV{0.423}{0.017} & \MV{0.569}{0.028} & \MV{0.146}{0.004} & \MV{0.074}{0.002} & --- & --- \\
 TF-IDF & \MV{0.454}{0.008} & \MV{0.566}{0.034} & \MV{0.376}{0.038} & \MV{0.811}{0.015} & \MV{0.815}{0.014} & \MV{0.744}{0.019} & \MV{0.744}{0.019} & \MV{0.422}{0.018} & \MV{0.566}{0.029} & \MV{0.146}{0.004} & \MV{0.074}{0.002} & --- & --- \\

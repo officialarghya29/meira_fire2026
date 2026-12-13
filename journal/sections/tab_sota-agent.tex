@@ -3,11 +3,11 @@
 \scriptsize
 \caption{Leaderboard on FIRE-AgentIR-2026. First line in each cell: mean over ten seeds; second line: standard deviation. XAIR@10 and MDS are defined only for MEIRA variants (--- otherwise).}
 \label{tab:sota-agent}
-\setlength{\tabcolsep}{1.5pt}
+\setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccccccc}
 \toprule
-System & F1 & AUC & AP & nDCG@5 & nDCG@10 & MAP & MAP@10 & MRR & R-Prec & P@5 & P@10 & XAIR@10 & MDS \\
+System & F1 & AUC & AP & \begin{tabular}[c]{@{}c@{}}nDCG\\@5\end{tabular} & \begin{tabular}[c]{@{}c@{}}nDCG\\@10\end{tabular} & MAP & \begin{tabular}[c]{@{}c@{}}MAP\\@10\end{tabular} & MRR & R-Prec & P@5 & P@10 & \begin{tabular}[c]{@{}c@{}}XAIR\\@10\end{tabular} & MDS \\
 \midrule
 BM25 & \MV{0.491}{0.016} & \MV{0.672}{0.020} & \MV{0.450}{0.028} & \MV{0.800}{0.015} & \MV{0.810}{0.015} & \MV{0.733}{0.020} & \MV{0.733}{0.020} & \MV{0.506}{0.017} & \MV{0.559}{0.029} & \MV{0.195}{0.002} & \MV{0.101}{0.001} & --- & --- \\
 TF-IDF & \MV{0.480}{0.017} & \MV{0.659}{0.021} & \MV{0.460}{0.028} & \MV{0.796}{0.015} & \MV{0.807}{0.015} & \MV{0.728}{0.021} & \MV{0.728}{0.021} & \MV{0.504}{0.018} & \MV{0.555}{0.033} & \MV{0.194}{0.002} & \MV{0.101}{0.001} & --- & --- \\

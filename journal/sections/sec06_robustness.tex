@@ -51,8 +51,8 @@ corrected counts equal the raw counts on every metric and dataset: 28/28 for
 F1, nDCG@10 and MAP, 27/28 for MRR. Holm applies its smallest multipliers,
 1 or 2, to the largest raw $p$-values, so the marginal comparisons still pass;
 one example is MRR on FIRE-AgentIR-2026, which moves from $p = 0.0236$ to
-0.0472. Everything else has raw $p \leq 0.001$. Bonferroni is harsher, and the
-marginal pairs fall out there. \Cref{tab:corr-counts} gives the counts;
+0.0472. Bonferroni is harsher, and the pairs it drops are exactly the eight
+in \Cref{tab:lost-pairs}. \Cref{tab:corr-counts} gives the counts;
 \Cref{tab:lost-pairs} lists the eight lost pair-instances.
 
 \begin{table}[tb]
@@ -126,9 +126,9 @@ holds rank 1 everywhere. BM25 against TF-IDF is the only fragile comparison.
 \includegraphics[width=\textwidth]{figures/forest.png}
 \caption{Paired differences between MEIRA-full and ColBERT-like over the ten
 seeds, with 95\% confidence intervals ($df = 9$) and the paired $t$
-statistic. Every interval lies strictly right of zero. XAIR@10 is left out
-because the baseline has no attribution head, so the metric is undefined for
-it.}
+statistic, which ranges from 11.9 to 33.3. Every interval lies strictly right
+of zero. XAIR@10 is left out because the baseline has no attribution head, so
+the metric is undefined for it.}
 \label{fig:forest}
 \end{figure*}
 

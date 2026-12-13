@@ -20,7 +20,7 @@ smaller absolute values: F1 = 0.780$\pm$0.030 against 0.680$\pm$0.029
 is +11.7\% and +14.6\% in F1, and +3.4\% and +3.2\% in nDCG@10.
 
 The baselines order as expected. ColBERT-like beats Dense-IR, Dense-IR beats
-BM25, and BM25 sits at or above TF-IDF on every ranking metric. MEIRA-full
+BM25, and BM25 sits at or above TF-IDF on every metric except AP. MEIRA-full
 beats all four. Two caveats bound that statement. At shallow cutoffs the
 systems are effectively tied, with P@10 = 0.101$\pm$0.001 on
 FIRE-AgentIR-2026 and 0.074$\pm$0.002 on FIRE-CrossLingIR-2026, so the claim
@@ -36,8 +36,8 @@ every MEIRA-full-versus-baseline comparison holds at $p < 0.0001$ even after
 Bonferroni correction. On the proposed metrics MEIRA-full reaches
 XAIR@10 = 0.894$\pm$0.007 and 0.886$\pm$0.010, with MDS = 1.000$\pm$0.000 on
 both datasets. \Cref{fig:sota} plots the four ranking-quality metrics:
-MEIRA-full tops every panel, and its ten-seed error bars stay clear of the
-best baseline on both datasets. \Cref{fig:novel} separates the two proposed
+MEIRA-full tops every panel, and its error bars clear the best baseline on
+F1, nDCG@10 and MAP, with a small overlap on MRR. \Cref{fig:novel} separates the two proposed
 metrics across the four MEIRA variants, \Cref{fig:seedvar} shows the per-seed
 spread behind every mean in the leaderboard, and \Cref{fig:metricrel} relates
 XAIR@10 to nDCG@10 over the same ten seeds.
@@ -51,7 +51,8 @@ XAIR@10 to nDCG@10 over the same ten seeds.
 \caption{Leaderboard on the four ranking metrics, FIRE-AgentIR-2026 (a) and
 FIRE-CrossLingIR-2026 (b). Bars are ten-seed means and whiskers are one
 standard deviation. MEIRA-full is the highest bar in every metric group of both
-panels, and its error bars do not overlap those of ColBERT-like.}
+panels. Its error bars clear those of ColBERT-like on F1, nDCG@10 and MAP,
+and overlap slightly on MRR.}
 \label{fig:sota}
 \end{figure*}
 
@@ -60,7 +61,7 @@ panels, and its error bars do not overlap those of ColBERT-like.}
 \includegraphics[width=\textwidth]{figures/novel_metrics.png}
 \caption{The two proposed metrics for the four MEIRA variants, ten-seed means
 with one standard deviation. (a) XAIR@10 falls to 0.00 once the attribution
-head is removed, and stays near 0.89 otherwise. (b) MDS falls to 0.00 once
+head is removed, and stays between 0.85 and 0.87 otherwise. (b) MDS falls to 0.00 once
 the memory bank is removed. The bars separate the components that the ranking
 metrics do not see.}
 \label{fig:novel}
@@ -72,7 +73,8 @@ metrics do not see.}
 \caption{F1 for all eight systems over the ten evaluation seeds, with the
 mean marked. MEIRA-full sits above every baseline on every seed of both
 datasets, so the ordering of \Cref{tab:sota-agent,tab:sota-cross} does not
-rest on a lucky seed.}
+rest on a lucky seed. The narrowest lead is 0.001, on the FIRE-CrossLingIR-2026
+seed where ColBERT-like peaks.}
 \label{fig:seedvar}
 \end{figure}
 

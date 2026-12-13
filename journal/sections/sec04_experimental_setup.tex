@@ -61,7 +61,7 @@ Positives (ratio) & 2,302 (27.4\%) & 920 (28.7\%) \\
 Negatives & 6,098 & 2,280 \\
 Hard negatives (share of negatives) & 4,094 (67.1\%) & 1,457 (63.9\%) \\
 Hard negatives per positive & 1.78 & 1.58 \\
-Pos : neg ratio & 1 : 2.6 & 1 : 2.5 \\
+Pos:neg ratio & 1:2.6 & 1:2.5 \\
 Hard-negative probability & 0.65 & 0.60 \\
 Label noise & 0.05 & 0.06 \\
 \bottomrule
@@ -167,9 +167,9 @@ which is what MDS reads.
 
 \Cref{tab:metrics} lists the 13 metrics that the tables report, with the
 implementation used for each. Six of them describe the ranked conversation
-pool (nDCG@5, nDCG@10, MAP, MAP@10, MRR, R-Prec); three describe the position
-of relevant documents at a shallow cutoff (P@5, P@10); three describe the
-relevance probabilities as a classifier (F1, AUC, AP); and two are the
+pool (nDCG@5, nDCG@10, MAP, MAP@10, MRR, R-Prec), two describe the position of
+relevant documents at a shallow cutoff (P@5, P@10), three describe the
+relevance probabilities as a classifier (F1, AUC, AP), and two are the
 proposed metrics of Section~\ref{sec:method}. Relevance is binary and each
 query holds one positive, which is why P@5 and P@10 sit at their ceiling for
 every system (Section~\ref{sec:disc-limitations}).

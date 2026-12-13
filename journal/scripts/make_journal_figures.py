@@ -155,22 +155,22 @@ def fig_architecture():
             fontsize=6.6, color="#555555", va="center", zorder=4, style="italic")
 
     # memory bank
-    box(ax, 0.6, 3.0, 2.55, 0.95, "", "#FFF6E5", "#B8860B")
-    ax.text(1.875, 3.79, "Episodic memory bank ($S=64$)", ha="center", va="center", fontsize=7.2, zorder=5)
+    box(ax, 0.5, 2.86, 2.7, 1.12, "", "#FFF6E5", "#B8860B")
+    ax.text(1.85, 3.76, "Episodic memory bank ($S=64$)", ha="center", va="center", fontsize=7.2, zorder=5)
     for i in range(8):
         for j in range(3):
-            ax.add_patch(plt.Rectangle((0.78 + i * 0.28, 3.10 + j * 0.17), 0.24, 0.12,
+            ax.add_patch(plt.Rectangle((0.70 + i * 0.28, 2.98 + j * 0.17), 0.24, 0.12,
                                        facecolor="#E8A33D" if (i + j) % 3 else "#C87F1E",
                                        edgecolor="none", zorder=4))
 
     # decay
     box(ax, 0.6, 1.72, 2.55, 0.75, "Temporal decay\nstale slots down-weighted", "#FDECEA", "#C0392B")
-    arrow(ax, (1.875, 2.47), (1.875, 3.0))
+    arrow(ax, (1.85, 2.47), (1.85, 2.86))
 
     # ranker
     box(ax, 3.75, 3.05, 2.55, 0.85, "Relevance ranker\n$f(q,d)$  (1 pos + 3 neg)", "#DCE6F1")
     arrow(ax, (4.98, 4.75), (4.98, 3.90))
-    arrow(ax, (3.75, 3.47), (3.15, 3.47), style="<|-|>")
+    arrow(ax, (3.75, 3.47), (3.2, 3.47), style="<|-|>")
 
     # attribution head
     box(ax, 7.05, 3.05, 2.55, 0.85, "XAI attribution head\n$xai\\_conf(d)\\in[0,1]$", "#E8F0E3", "#4F7A3F")
@@ -196,7 +196,7 @@ def fig_pipeline():
 
     stages = [
         ("1  Benchmarks", "seed 42\n8,400 + 3,200\nhard negatives"),
-        ("2  Splits", "stratified\n70/15/15\nseeds 42-51\n10-fold CV"),
+        ("2  Splits", "stratified\n70/15/15\nseeds 42\u201351\n10-fold CV"),
         ("3  Systems", "4 baselines\n4 variants\nshared splits"),
         ("4  Metrics", "13 reported\nper conversation\nper seed"),
         ("5  Inference", "28 pairs\npaired $t$, $df=9$\nHolm / Bonferroni"),
@@ -220,7 +220,7 @@ def fig_pipeline():
                                 linewidth=0.85, edgecolor="#8B3A3A", facecolor="#FBEDED", zorder=3))
     ax.text(ox + 0.91, 1.45, "6  Outputs", ha="center", va="center", fontsize=8,
             fontweight="bold", color="#6E2020", zorder=4)
-    ax.text(ox + 0.91, 1.0, "9 tables, 12 figures\narchived JSON", ha="center", va="center",
+    ax.text(ox + 0.91, 1.0, "11 tables, 12 figures\narchived JSON", ha="center", va="center",
             fontsize=6.6, zorder=4, linespacing=1.5)
     ax.add_patch(FancyArrowPatch((ox + 0.91, 2.05), (ox + 0.91, 1.70), arrowstyle="-|>",
                                  mutation_scale=8, linewidth=0.85, color="#333333"))
@@ -361,7 +361,7 @@ def fig_seed_variance():
                        s=6, color=COLOR[m], alpha=0.8, edgecolor="none", zorder=3)
             ax.hlines(np.mean(vals), i - 0.26, i + 0.26, color="black", lw=1.0, zorder=4)
         ax.set_xticks(range(len(SYSTEMS)), [SHORT[m].replace("\n", " ") for m in SYSTEMS],
-                      rotation=32, ha="right", fontsize=6.2)
+                      rotation=45, ha="right", fontsize=6.0)
         ax.set_title(DS_SHORT[ds], fontsize=8.5)
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("F1 per seed")
@@ -452,16 +452,13 @@ def fig_forest():
         ax.errorbar(means, y + off, xerr=[np.array(means) - los, np.array(his) - np.array(means)],
                     fmt="o", ms=4.2, lw=1.0, capsize=2.0, color=[BLUE, ORANGE][j],
                     label=ds, zorder=3)
-        for hi_, yy, t in zip(his, y + off, ts):
-            ax.text(hi_ + 0.004, yy, f"$t$={t:.1f}", va="center", ha="left",
-                    fontsize=6.2, color="#333333")
     ax.axvline(0, color="#555555", lw=0.8, ls="--")
     ax.set_yticks(y, metrics)
     ax.set_xlabel("paired difference in score (MEIRA-full $-$ ColBERT-like), 95% CI")
     ax.set_ylim(-0.6, len(metrics) - 0.3)
     ax.grid(axis="y", visible=False)
     ax.legend(frameon=False, loc="upper left", fontsize=7.5)
-    ax.margins(x=0.12)
+    ax.margins(x=0.06)
     fig.tight_layout()
     save(fig, "forest.png")
 
@@ -555,10 +552,10 @@ def fig_ordering():
         for i in range(grid.shape[0]):
             for j in range(grid.shape[1]):
                 ax.text(j, i, f"{int(grid[i, j])}", ha="center", va="center", fontsize=6.4,
-                        color="#222222")
+                        color="white" if grid[i, j] >= 6 else "#222222")
         ax.set_title(("(b) " if r == 0 else "(d) ") + ds + ", rank matrix", fontsize=8.2)
         ax.grid(False)
-    fig.tight_layout(h_pad=1.2, w_pad=1.2)
+    fig.tight_layout(h_pad=1.2, w_pad=3.0)
     save(fig, "ordering.png")
 
 

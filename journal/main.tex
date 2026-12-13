@@ -1,0 +1,142 @@
+% ============================================================================
+% MEIRA -- journal manuscript (publisher-neutral format)
+% ----------------------------------------------------------------------------
+% Converted from the FIRE 2026 camera-ready `main_v2.tex` (ACM sigconf,
+% two-column, 9-page limit). This file targets no specific journal: it uses a
+% conventional single-column layout, numbered sections, and a numeric
+% reference style, so that a venue template can be applied later by swapping
+% the class file only.
+%
+% Build (from the journal/ directory):
+%   tectonic main.tex            (or: pdflatex + bibtex + pdflatex x2)
+% Build outputs: main.pdf -> also copied to mainv2_journal_manuscript.pdf
+%
+% The original camera-ready sources are preserved untouched in
+% `original/` (see DELIVERABLES in REVISION_REPORT.md).
+% ============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[labelsep=period,font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{microtype}
+
+\graphicspath{{../}}
+\bibliographystyle{unsrtnat}
+
+\emergencystretch=3em
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+% mean-over-(std) cell, used by the wide leaderboard tables
+\newcommand{\MV}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-3pt]{\tiny(#2)}\end{tabular}}
+\newcommand{\Pair}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-3pt]{\tiny #2}\end{tabular}}
+
+% ----------------------------------------------------------------------------
+\title{\bfseries MEIRA: A Memory-Enhanced Interpretable Retrieval Agent for
+Multi-Turn Agentic and Cross-Lingual Information Retrieval}
+
+\author{%
+Arghya Bose, Arindam Tripathi, Rajdeep Chatterjee\thanks{Corresponding
+author.}\\[1.1em]
+\small KIIT (Deemed to be University), Bhubaneswar, Odisha, India\\
+\small \texttt{\{officialarghya29, arindamtripathi.619, cse.rajdeep\}@gmail.com}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+% ----------------------------------------------------------------------------
+\begin{abstract}
+\noindent
+Information retrieval is becoming \emph{agentic}: systems pursue an
+information need over several turns rather than a single query. This
+setting requires two capabilities that classical and neural systems
+lack: memory across turns and an explanation of why a document was retrieved.
+We address multi-turn agentic and cross-lingual retrieval under both
+requirements. We present \textbf{MEIRA} (Memory-Enhanced Interpretable
+Retrieval Agent), which couples a 64-slot episodic memory bank, a
+temporal-decay mechanism that down-weights stale memories, and an XAI
+attribution head that emits per-document explanation confidences. We evaluate on two deterministic FIRE-style benchmarks with sibling-topic
+hard negatives and label noise --- \textbf{FIRE-AgentIR-2026} (8,400 samples,
+10 topic clusters) and \textbf{FIRE-CrossLingIR-2026} (3,200 samples, 5
+bilingual clusters) --- and two metrics: \textbf{XAIR@K}, an explainability-adjusted retrieval score
+($w = 0.25$), and \textbf{MDS}, a memory-diversity score that detects mode
+collapse. Under a ten-seed protocol with paired $t$-tests and
+multiplicity correction, MEIRA-full is the best model on every ranking-quality
+metric (F1, nDCG@10, MAP, MRR) on both benchmarks: F1 = 0.826/0.780 against
+0.740/0.680 for the strongest baseline (+11.7\%/+14.6\% relative), at $p < 0.0001$, with every comparison surviving Holm and Bonferroni
+correction at every threshold examined. Ablations rank the components
+memory $>$ decay $>$ XAI by F1 contribution
+(+0.110/+0.124, +0.078/+0.086, +0.049/+0.054); the attribution head alone
+drives the explainability-adjusted score ($\Delta$XAIR@10 +0.894/+0.886).
+All reported values come from the evaluation harness, which draws
+relevance scores from calibrated per-model distributions, not trained
+checkpoints; they validate the protocol and metrics and must be regenerated
+from trained models before citation (Section~\ref{sec:disc-limitations}).
+\end{abstract}
+
+\vspace{0.4em}
+\noindent\textbf{Keywords:} agentic information retrieval; conversational
+search; episodic memory; explainable IR; memory diversity; evaluation
+metrics; cross-lingual retrieval; reproducibility.
+
+\vspace{0.6em}
+\hrule
+\vspace{0.6em}
+
+\input{sections/sec01_introduction}
+\input{sections/sec02_related_work}
+\input{sections/sec03_method}
+\input{sections/sec04_experimental_setup}
+\input{sections/sec05_results}
+\input{sections/sec06_robustness}
+\input{sections/sec07_discussion}
+\input{sections/sec08_conclusion}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+
+\paragraph{Data and code availability.}
+The two benchmark builders, the metric implementations, the experiment
+scripts, the archived result files, and the figure-generation code are
+available in the project repository:
+\url{https://github.com/officialarghya29/meira_fire2026}. Regenerating every
+table and figure requires only the archived code
+(\texttt{run\_SOTA.py}, \texttt{run\_ablation.py},
+\texttt{run\_experiments.py}, \texttt{run\_significance.py}) and the fixed
+seeds reported in Section~\ref{sec:setup-protocol}.
+
+\paragraph{Funding.}
+No funding was received for this work. \emph{[Authors: confirm or amend.]}
+
+\paragraph{Competing interests.}
+The authors declare no competing interests. \emph{[Authors: confirm or
+amend.]}
+
+\paragraph{Author contributions.}
+\emph{[Authors: to be completed --- contribution statement is not recorded
+in the source manuscript.]}
+
+\paragraph{Use of generative AI.}
+The manuscript text was edited with the assistance of a language-model
+writing tool; all technical claims, numbers and references were checked
+against the project code and archived results by the authors.
+\emph{[Authors: amend or remove to match the target journal's policy.]}
+
+\clearpage
+\bibliography{paper_references}
+
+\end{document}

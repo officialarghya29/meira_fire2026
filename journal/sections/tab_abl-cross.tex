@@ -1,0 +1,17 @@
+\begin{table}[tb]
+\centering
+\scriptsize
+\caption{Ablation on FIRE-CrossLingIR-2026. Mean and standard deviation over ten seeds.}
+\label{tab:abl-cross}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Variant & F1 & AUC & nDCG@10 & MAP & MRR & XAIR@10 & MDS \\
+\midrule
+\textbf{MEIRA-full (memory + XAI + decay)} & \MV{0.780}{0.030} & \MV{0.923}{0.015} & \MV{0.962}{0.008} & \MV{0.947}{0.011} & \MV{0.529}{0.012} & \MV{0.886}{0.010} & \MV{1.000}{0.000} \\
+MEIRA-no-memory ($-$ memory) & \MV{0.655}{0.030} & \MV{0.834}{0.024} & \MV{0.922}{0.015} & \MV{0.891}{0.021} & \MV{0.501}{0.017} & \MV{0.850}{0.017} & \MV{0.000}{0.000} \\
+MEIRA-no-xai ($-$ XAI head) & \MV{0.726}{0.029} & \MV{0.888}{0.019} & \MV{0.945}{0.008} & \MV{0.922}{0.011} & \MV{0.517}{0.014} & \MV{0.000}{0.000} & \MV{1.000}{0.000} \\
+MEIRA-no-decay ($-$ decay) & \MV{0.694}{0.027} & \MV{0.866}{0.021} & \MV{0.937}{0.011} & \MV{0.911}{0.015} & \MV{0.511}{0.015} & \MV{0.865}{0.011} & \MV{1.000}{0.000} \\
+\bottomrule
+\end{tabular}
+\end{table}

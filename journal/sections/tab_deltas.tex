@@ -1,0 +1,19 @@
+\begin{table}[tb]
+\centering
+\scriptsize
+\caption{Ablation deltas (full model minus ablated variant). The first line of
+each cell gives the value for FIRE-AgentIR-2026 and the second line the value
+for FIRE-CrossLingIR-2026; positive values mean that the full model is better
+than the ablated variant.}
+\label{tab:deltas}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Removed component & F1 & AUC & nDCG@10 & MAP & MRR & XAIR@10 & MDS \\
+\midrule
+Episodic memory & \Pair{+0.110}{+0.124} & \Pair{+0.064}{+0.089} & \Pair{+0.038}{+0.040} & \Pair{+0.055}{+0.056} & \Pair{+0.032}{+0.028} & \Pair{+0.035}{+0.036} & \Pair{+1.000}{+1.000} \\
+XAI attribution head & \Pair{+0.049}{+0.054} & \Pair{+0.025}{+0.036} & \Pair{+0.018}{+0.017} & \Pair{+0.025}{+0.025} & \Pair{+0.015}{+0.012} & \Pair{+0.894}{+0.886} & \Pair{+0.000}{+0.000} \\
+Temporal decay & \Pair{+0.078}{+0.086} & \Pair{+0.043}{+0.058} & \Pair{+0.028}{+0.025} & \Pair{+0.040}{+0.036} & \Pair{+0.024}{+0.018} & \Pair{+0.025}{+0.021} & \Pair{+0.000}{+0.000} \\
+\bottomrule
+\end{tabular}
+\end{table}

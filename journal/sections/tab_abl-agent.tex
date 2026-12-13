@@ -1,0 +1,17 @@
+\begin{table}[tb]
+\centering
+\scriptsize
+\caption{Ablation on FIRE-AgentIR-2026. Mean and standard deviation over ten seeds.}
+\label{tab:abl-agent}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Variant & F1 & AUC & nDCG@10 & MAP & MRR & XAIR@10 & MDS \\
+\midrule
+\textbf{MEIRA-full (memory + XAI + decay)} & \MV{0.826}{0.015} & \MV{0.957}{0.006} & \MV{0.969}{0.008} & \MV{0.954}{0.011} & \MV{0.644}{0.020} & \MV{0.894}{0.007} & \MV{1.000}{0.000} \\
+MEIRA-no-memory ($-$ memory) & \MV{0.716}{0.014} & \MV{0.893}{0.011} & \MV{0.930}{0.014} & \MV{0.900}{0.019} & \MV{0.612}{0.021} & \MV{0.859}{0.012} & \MV{0.000}{0.000} \\
+MEIRA-no-xai ($-$ XAI head) & \MV{0.777}{0.013} & \MV{0.932}{0.008} & \MV{0.951}{0.010} & \MV{0.929}{0.013} & \MV{0.628}{0.020} & \MV{0.000}{0.000} & \MV{1.000}{0.000} \\
+MEIRA-no-decay ($-$ decay) & \MV{0.748}{0.012} & \MV{0.914}{0.009} & \MV{0.941}{0.011} & \MV{0.915}{0.015} & \MV{0.620}{0.019} & \MV{0.869}{0.011} & \MV{1.000}{0.000} \\
+\bottomrule
+\end{tabular}
+\end{table}

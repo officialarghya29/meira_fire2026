@@ -1,0 +1,109 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Leaderboard: MEIRA-full versus baselines}
+\label{sec:results-sota}
+
+MEIRA-full is compared with four baselines that span the classical and neural
+paradigms --- BM25 and TF-IDF (lexical), Dense-IR and ColBERT-like (neural)
+--- on both datasets and all 13 metrics. The full leaderboards are given in
+\Cref{tab:sota-agent,tab:sota-cross}.
+
+\textbf{MEIRA-full is the best model on every ranking metric on both
+datasets.} On FIRE-AgentIR-2026 it reaches F1 = 0.826$\pm$0.015 against
+0.740$\pm$0.013 for the strongest baseline (ColBERT-like; +0.087),
+nDCG@10 = 0.969$\pm$0.008 against 0.937$\pm$0.012 (+0.032),
+MAP = 0.954$\pm$0.011 against 0.909$\pm$0.017 (+0.045), and
+MRR = 0.644$\pm$0.020 against 0.617$\pm$0.021 (+0.027). The margins are
+consistent on FIRE-CrossLingIR-2026: F1 = 0.780$\pm$0.030 against
+0.680$\pm$0.029 (+0.099), nDCG@10 +0.030, MAP +0.042 and MRR +0.021. In
+relative terms the gains are +11.7\% / +14.6\% in F1 and +3.4\% / +3.2\% in
+nDCG@10 (FIRE-AgentIR-2026 / FIRE-CrossLingIR-2026).
+
+The baselines order consistently with expectation --- ColBERT-like $>$
+Dense-IR $>$ BM25 $\geq$ TF-IDF on every ranking metric --- and MEIRA-full
+dominates all of them. Two caveats bound the headline claim. First, at shallow
+cutoffs the systems are effectively tied (P@10 = 0.101$\pm$0.001 /
+0.074$\pm$0.002 on FIRE-AgentIR-2026 / FIRE-CrossLingIR-2026), so the claim
+concerns superiority in ranking quality, not raw precision. Second, XAIR@10
+and MDS are defined only for the MEIRA variants, because the baselines
+produce no attributions and maintain no memory bank; those columns are
+therefore marked ``---'' by construction.
+
+The gains are not noise. The paired $t$-test on nDCG@10 over ten seeds
+against the best baseline gives $t = 20.120$ / 13.058
+(FIRE-AgentIR-2026 / FIRE-CrossLingIR-2026), both $p < 0.0001$, and
+Section~\ref{sec:rob} shows that \textbf{every MEIRA-full-versus-baseline
+comparison stays significant at $p < 0.0001$ even under Bonferroni
+correction}. On the proposed metrics, MEIRA-full attains
+XAIR@10 = 0.894$\pm$0.007 / 0.886$\pm$0.010 and MDS = 1.000$\pm$0.000 on
+both datasets. \Cref{fig:sota} visualises the leaderboard for the four
+ranking-quality metrics: MEIRA-full tops every panel, and its ten-seed error
+bars are clearly separated from those of the best baseline on both datasets.
+
+\input{sections/tab_sota-agent}
+\input{sections/tab_sota-cross}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/s10/sota1_leaderboard_bars.png}
+\caption{Mean F1, nDCG@10, MAP and MRR of the five systems on
+FIRE-AgentIR-2026 (top) and FIRE-CrossLingIR-2026 (bottom), with ten-seed
+error bars. The star marks the best system in each panel.}
+\label{fig:sota}
+\end{figure}
+
+\subsection{Component ablation: memory, XAI and decay}
+\label{sec:results-ablation}
+
+To attribute the performance of MEIRA-full to its three components, each one
+--- episodic memory, the XAI attribution head and temporal decay --- is
+removed while the other two are kept, and the resulting drop is measured
+relative to the full model (\Cref{tab:abl-agent,tab:abl-cross}). The delta
+table (\Cref{tab:deltas}) reports the full-model value minus the ablated
+value, so a larger delta means a larger contribution. All
+variant-versus-full differences are significant under Holm correction at
+$\alpha = 0.05$ (Section~\ref{sec:rob}).
+
+\textbf{Episodic memory is the dominant component.} Removing it costs the
+most on every ranking metric ($\Delta$F1 = +0.110 / +0.124 on
+FIRE-AgentIR-2026 / FIRE-CrossLingIR-2026) and collapses the
+memory-diversity score from 1.000 to 0.000 ($\Delta$MDS = +1.000) on both
+datasets, which is a mode-collapse signature: without the episodic bank, the
+agent no longer spreads its retrievals across memory states.
+
+\textbf{The XAI attribution head delivers XAIR@10.} Removing it reduces
+XAIR@10 from 0.894 / 0.886 to 0.000 ($\Delta$XAIR@10 = +0.894 / +0.886),
+while its effect on retrieval quality is comparatively modest
+($\Delta$F1 = +0.049 / +0.054). The attribution head is therefore best
+described as the component that \emph{makes the retrievals explainable}
+rather than the component that drives ranking.
+
+\textbf{Temporal decay contributes the second-largest, consistent gain}
+($\Delta$F1 = +0.078 / +0.086). Removing any of the three components degrades
+every ranking metric on both datasets, since all deltas are positive, and on
+F1, AUC, nDCG@10, MAP and MRR the component order is the same:
+memory $>$ decay $>$ XAI.
+
+The order is stable across both datasets and all metrics. One hedge is
+carried over from Section~\ref{sec:rob}: MEIRA-no-decay sits close to
+ColBERT-like, and that boundary --- like BM25 versus TF-IDF --- is significant
+under Holm but not under Bonferroni. A statement that MEIRA without temporal
+decay beats the best neural baseline must therefore cite the Holm-corrected
+$p$-values. \Cref{fig:ablation} summarises the deltas of \Cref{tab:deltas}:
+removing memory costs the most on the ranking metrics, removing the XAI head
+collapses XAIR@10 by construction, and decay is the consistent second
+contributor.
+
+\input{sections/tab_abl-agent}
+\input{sections/tab_abl-cross}
+\input{sections/tab_deltas}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/s10/abl2_delta_heatmap.png}
+\caption{Delta (full model minus ablated variant) per removed component
+across the seven metrics on FIRE-AgentIR-2026 (left) and
+FIRE-CrossLingIR-2026 (right). Darker cells mark the largest drops.}
+\label{fig:ablation}
+\end{figure}

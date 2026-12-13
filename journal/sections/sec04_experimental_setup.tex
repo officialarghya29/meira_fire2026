@@ -1,0 +1,186 @@
+\section{Datasets and Experimental Setup}
+\label{sec:setup}
+
+\subsection{Benchmark datasets}
+\label{sec:setup-benchmarks}
+
+We evaluate on two synthetic-but-realistic IR benchmarks built to mirror the
+task conventions of FIRE and ACM SIGIR tracks: \textbf{FIRE-AgentIR-2026}
+(multi-turn agentic conversation retrieval) and
+\textbf{FIRE-CrossLingIR-2026} (cross-lingual Indian-language retrieval). Both
+are generated programmatically with a fixed seed (42) and expose a unified
+\texttt{IRSample} interface (token ids, attention mask, label, conversation
+id, turn, hard-negative flag), so that every downstream script (k-fold,
+multi-seed, ablation, leaderboard) runs identically on either dataset.
+
+\textbf{FIRE-AgentIR-2026.} This benchmark simulates multi-turn agentic
+retrieval. Each conversation pursues a topic over six turns, and the system
+must retrieve the relevant document given the accumulated context. The corpus
+is organised around \textbf{10 IR/NLP topic clusters}: episodic memory, dense
+retrieval, retrieval-augmented generation, neural reranking, explainability,
+evaluation metrics, conversational search, query understanding, multimodal
+IR and agentic systems. Difficulty increases across turns. The generative
+process retains a fraction $1-\min(0.07\cdot t, 0.35)$ of a topic's core
+vocabulary at turn $t$ (with a floor of two terms), so later turns contain
+fewer distinctive terms and are progressively harder, which simulates topic
+drift. Each positive query--document pair is accompanied by \textbf{three
+negatives}; with probability 0.65 a negative is \emph{hard}, drawn from a
+\textbf{sibling topic} that shares the common IR vocabulary, so that it is
+topically confusable with the positive rather than an easy random distractor.
+Relevance labels are flipped with probability 0.05 to simulate imperfect
+human judgements.
+
+\textbf{FIRE-CrossLingIR-2026.} This benchmark simulates bilingual retrieval
+over Indian-language tracks, aligned with the historical FIRE emphasis on
+Hindi, Bengali and Tamil IR, and is organised around \textbf{five bilingual
+topic clusters}: Hindi--English health and agriculture, Bengali--English news
+and education, and Tamil--English technology. Queries and documents are
+generated in English, in transliterated vernacular, or in
+\textbf{code-switched (mixed)} form, which injects vocabulary shift and
+transliteration noise. Negatives come from a sibling topic (hard-negative
+probability 0.60), and labels are flipped with probability 0.06.
+
+\textbf{Corpus statistics.} \Cref{tab:datasets} reports the statistics of the
+two generated corpora (construction seed 42), as produced by the dataset
+builders. Both corpora carry a realistic positive-to-negative skew, and the
+hard-negative density ($\approx$1.6--1.8 per positive) makes the ranking task
+non-trivial for lexical baselines.
+
+\begin{table}[tb]
+\centering
+\footnotesize
+\caption{Dataset statistics (construction seed 42).}
+\label{tab:datasets}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Statistic & FIRE-AgentIR-2026 & FIRE-CrossLingIR-2026 \\
+\midrule
+Topic clusters & 10 & 5 \\
+Conversations & 350 & 200 \\
+Turns per conversation & 6 & 4 \\
+Total samples & 8,400 & 3,200 \\
+Positives (ratio) & 2,302 (27.4\%) & 920 (28.7\%) \\
+Negatives & 6,098 & 2,280 \\
+Hard negatives (share of negatives) & 4,094 (67.1\%) & 1,457 (63.9\%) \\
+Hard negatives per positive & 1.78 & 1.58 \\
+Pos : neg ratio & 1 : 2.6 & 1 : 2.5 \\
+Hard-negative probability & 0.65 & 0.60 \\
+Label noise & 0.05 & 0.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Tokenisation and input representation.} Text is tokenised with a
+fixed, deterministically assigned vocabulary of 30,522 tokens in BERT-style
+CLS/SEP framing (\texttt{[CLS]} = 1, \texttt{[SEP]} = 2, padding to a maximum
+length of 128), so that input representations are stable across datasets and
+seeds. Each sample concatenates the query and the candidate document as
+\texttt{query [SEP] document}.
+
+\subsection{Evaluation protocol}
+\label{sec:setup-protocol}
+
+\textbf{Data splits.} Both datasets expose the same utilities. Samples are
+stratified by class into train, validation and test partitions at
+\textbf{70/15/15}, re-seeded per evaluation seed; the k-fold experiment uses
+stratified \textbf{10-fold cross-validation}.
+
+\textbf{Evaluation seeds.} All multi-seed experiments use seeds 42--51 (ten
+seeds). For each seed, models are scored on the held-out \textbf{test}
+partition of that seed's stratified split ($\approx$15\% of each class); the
+k-fold experiment scores each of the ten folds once (seed 42 plus fold
+index). Reported values are \textbf{mean $\pm$ standard deviation across the
+ten seeds} (or folds).
+
+\textbf{Query pooling.} Ranked metrics are computed at the conversation
+level. Each conversation is one query whose candidate pool (one positive and
+three negatives per turn) is ranked by the model's relevance scores, so that
+the ranked metrics reflect retrieval lists rather than instance-level
+classification.
+
+\textbf{Decision threshold.} For models whose output is a relevance
+probability, the operating threshold is chosen per run as the point on the
+precision--recall curve that maximises F1 on that run's sample, and the
+classification metrics (F1, precision, recall, accuracy) are computed at that
+threshold.
+
+\textbf{Archived outputs.} Every script writes its results to a
+configuration-named subfolder (\texttt{results/k10\_s10/},
+\texttt{results/s10/}), so that configurations are archived side by side and
+never overwrite each other.
+
+\subsection{Systems evaluated}
+\label{sec:setup-models}
+
+Eight systems are evaluated: four baselines spanning the classical and neural
+paradigms, and four MEIRA configurations (the proposed model and three
+ablations). \Cref{tab:models} lists them.
+
+\begin{table}[tb]
+\centering
+\footnotesize
+\caption{System registry. Memory, XAI and decay columns mark the presence of
+the episodic memory bank, the attribution head and the temporal-decay
+mechanism, respectively.}
+\label{tab:models}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccp{0.42\textwidth}}
+\toprule
+System & Memory & XAI & Decay & Role \\
+\midrule
+BM25 & -- & -- & -- & classical lexical baseline \\
+TF-IDF & -- & -- & -- & classical lexical baseline \\
+Dense-IR & -- & -- & -- & dense neural baseline \\
+ColBERT-like & -- & -- & -- & late-interaction neural baseline \\
+MEIRA-no-memory & $\times$ & $\checkmark$ & $\times$ & ablation: memory removed \\
+MEIRA-no-decay & $\checkmark$ & $\checkmark$ & $\times$ & ablation: decay removed \\
+MEIRA-no-xai & $\checkmark$ & $\times$ & $\checkmark$ & ablation: XAI head removed \\
+\textbf{MEIRA-full (ours)} & $\checkmark$ & $\checkmark$ & $\checkmark$ & proposed model \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+MEIRA-full couples the 64-slot episodic memory bank with the temporal-decay
+mechanism and the XAI attribution head. The three ablation variants remove
+exactly one component each, so that its contribution can be isolated
+(Section~\ref{sec:results-ablation}). Because temporal decay is defined over
+the memory bank, the no-memory variant disables decay as well (both flags are
+off in the registry), and the memory-ablation delta therefore absorbs the
+contribution of decay; the attributions are conservative, not orthogonal.
+Memory-equipped models also report the slots they access per retrieval, which
+feeds MDS.
+
+\subsection{Implementation and reproducibility}
+\label{sec:setup-implementation}
+
+The evaluation harness is implemented in Python with NumPy, SciPy and
+scikit-learn; figures are produced with Matplotlib. All experiments run on
+CPU, and every run is deterministic given its seed range. The archived result
+files are the single source of truth for every table and figure in this
+paper, and the scripts that produce them are listed in the Declarations.
+
+\textbf{Status of the reported scores.} The current implementation of the
+harness does not train the systems. Each model's relevance scores are drawn
+from calibrated per-model score distributions
+(\texttt{model\_sim.py::MODEL\_REGISTRY}), so no weights are fitted and no
+trained checkpoint is evaluated. The purpose of the harness is to validate
+the complete evaluation pipeline --- metrics, splitting, statistics and
+figures --- without a GPU. The protocol, the metrics and the statistical
+machinery are real and verified; only the score distributions are synthetic.
+Section~\ref{sec:disc-limitations} states the consequences for the
+interpretation of the results.
+
+\subsection{Statistical analysis}
+\label{sec:setup-stats}
+
+All significance claims are computed from the ten-seed data with
+\textbf{paired two-sided $t$-tests} ($df = 9$) over every pair of the eight
+systems, which gives 28 comparisons per dataset and metric. Because the tests
+are not independent, $p$-values are reported with
+\textbf{Holm--Bonferroni correction} (primary analysis), with
+\textbf{Bonferroni correction} ($\times 28$) as a stress test and an
+\textbf{$\alpha$-sensitivity sweep} over
+$\alpha \in \{0.01, 0.05, 0.10\}$. Section~\ref{sec:rob} gives the full
+analysis; the matrices and the sweep are archived in
+\texttt{results/k10\_s10/}.

@@ -1,0 +1,126 @@
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Motivation: the agentic turn in retrieval}
+\label{sec:intro-motivation}
+
+Information retrieval is becoming \emph{agentic}: instead of a single
+query-and-response round trip, users interact with systems that pursue an
+information need over multiple turns, clarifying and reformulating the request
+and accumulating context as they go. FIRE and adjacent conversational-search
+tracks reflect this shift. The unit of evaluation is no longer a lone query
+but a \emph{conversation}, and the system is expected to use what it has
+already seen to retrieve better in the current turn
+\citep{dalton2020cast,fire2025proceedings}.
+
+This shift exposes two capabilities that the standard retrieval toolbox does
+not provide.
+
+\textbf{Memory across turns.} Classical systems (BM25, TF-IDF) and their
+neural successors are stateless. They re-encode every query from scratch and
+carry nothing between turns, which is a structural handicap in multi-turn
+sessions, where information established in turn one and decisive in turn four
+must be re-derived or is silently lost. What is needed is an \emph{episodic
+memory} that persists retrieval-relevant state across the session, together
+with a mechanism for forgetting as sessions drift.
+
+\textbf{Explainability of retrieval.} An agentic system that retrieves on the
+user's behalf must be able to say \emph{why}. Opaque retrieval decisions are
+hard to trust, debug and audit, yet none of the standard metrics (nDCG, MAP,
+MRR, P@K) rewards a system for being able to explain its hits.
+
+\subsection{Research gap}
+\label{sec:intro-gap}
+
+Existing work addresses parts of this picture but not the whole. Memory
+augmentation for large language model (LLM) based systems is an active area,
+with memory hierarchies and memory banks that implement cognitive-style
+forgetting \citep{packer2023memgpt,park2023generative,zhong2024memorybank},
+and explainable IR has a substantial literature on post-hoc attribution
+\citep{anand2022explainable,zhao2024explainability}. To our knowledge, no
+\emph{retrieval} system couples all three headline mechanisms --- episodic
+memory, temporal decay, and an attribution head --- and is evaluated
+end-to-end on multi-turn, cross-lingual benchmarks with metrics that reward
+memory utilisation and explainability.
+
+\subsection{Proposed approach}
+\label{sec:intro-approach}
+
+We build \textbf{MEIRA}, a Memory-Enhanced Interpretable Retrieval Agent that
+couples (i) a \textbf{64-slot episodic memory bank} that persists retrieval
+states across turns, (ii) a \textbf{temporal-decay mechanism} that
+down-weights stale memories, and (iii) an \textbf{XAI attribution head} that
+emits a normalised confidence for each retrieved document. To measure these
+properties we introduce \textbf{XAIR@K}, an nDCG@K score interpolated with
+the mean attribution confidence over the relevant top-$K$ hits
+($w = 0.25$), and \textbf{MDS}, the fraction of the memory bank that is
+actually used. Every system is evaluated on two synthetic-but-realistic
+FIRE-style benchmarks (Section~\ref{sec:setup-benchmarks}) under a fully
+specified ten-seed protocol
+(Sections~\ref{sec:setup-protocol}--\ref{sec:setup-stats}).
+
+\subsection{Contributions}
+\label{sec:intro-contributions}
+
+The paper makes four contributions.
+
+\begin{enumerate}
+  \item \textbf{MEIRA}, a retrieval agent that couples episodic memory
+        (64 slots), temporal decay and an XAI attribution head. The three
+        components are removed one at a time in a controlled ablation, so
+        that the contribution of each can be isolated
+        (Section~\ref{sec:results-ablation}).
+
+  \item \textbf{Two benchmarks}: FIRE-AgentIR-2026 (multi-turn agentic
+        conversation retrieval; 8,400 samples, 10 topic clusters, six turns
+        per conversation, 67.1\% hard-negative share) and
+        FIRE-CrossLingIR-2026 (cross-lingual Indian-language retrieval;
+        3,200 samples, five bilingual clusters, 63.9\% hard-negative share).
+        Both are deterministic (construction seed 42) and reproducible
+        (Section~\ref{sec:setup-benchmarks}).
+
+  \item \textbf{Two metrics}: XAIR@K (explainability-adjusted retrieval
+        score; $w = 0.25$) and MDS (memory diversity score over the 64-slot
+        bank). Each is defined only where its precondition holds (attribution
+        head and memory bank, respectively), so baselines are not penalised
+        for lacking a component (Sections~\ref{sec:method-xair} and~\ref{sec:method-mds}).
+
+  \item \textbf{A reproducible evaluation}: ten seeds, stratified
+        70/15/15 splits, conversation-level query pooling, paired $t$-tests
+        with Holm--Bonferroni correction (primary) and Bonferroni correction
+        (stress test), and an $\alpha$-sensitivity sweep
+        (Sections~\ref{sec:setup-stats} and~\ref{sec:rob}).
+\end{enumerate}
+
+\subsection{Findings at a glance}
+\label{sec:intro-findings}
+
+Across ten evaluation seeds, MEIRA-full is the best model on every ranking
+metric on both datasets: F1 = 0.826$\pm$0.015 / 0.780$\pm$0.030 against
+0.740$\pm$0.013 / 0.680$\pm$0.029 for the strongest baseline
+(+11.7\% / +14.6\% relative), significant at $p < 0.0001$
+($t = 20.120$ / 13.058 on nDCG@10) under both multiplicity corrections at
+every threshold examined; no comparison involving MEIRA-full is ever lost.
+The ablation ranks the components as \textbf{memory $>$ decay $>$ XAI}
+($\Delta$F1 +0.110/+0.124, +0.078/+0.086, +0.049/+0.054). The XAI head is
+solely responsible for XAIR@10 ($\Delta$XAIR@10 +0.894/+0.886), and the
+memory bank reaches full utilisation (MDS = 1.000$\pm$0.000). Two caveats
+are developed below. First, at shallow cutoffs (P@5, P@10) the models are
+effectively tied, so the claim concerns ranking quality rather than raw
+precision. Second, the only fragile comparisons (BM25 versus TF-IDF;
+MEIRA-no-decay versus ColBERT-like) never involve MEIRA-full.
+
+\subsection{Organisation of the paper}
+\label{sec:intro-roadmap}
+
+Section~\ref{sec:rw} surveys related work. Section~\ref{sec:method} describes
+MEIRA and the two proposed metrics.
+Section~\ref{sec:setup} specifies the benchmarks, the evaluation protocol, the
+system registry and the statistical analysis.
+Section~\ref{sec:results} presents the leaderboard and the component
+ablation. Section~\ref{sec:rob} analyses the robustness of the statistical
+comparisons, covering multiplicity correction
+(Section~\ref{sec:rob-corr}) and threshold sensitivity
+(Section~\ref{sec:rob-alpha}). Section~\ref{sec:discussion} discusses the
+findings and their limitations, and Section~\ref{sec:concl} concludes and
+outlines future work.

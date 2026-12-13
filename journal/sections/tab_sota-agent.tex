@@ -1,0 +1,19 @@
+\begin{table}[tb]
+\centering
+\scriptsize
+\caption{Leaderboard on FIRE-AgentIR-2026. First line in each cell: mean over ten seeds; second line: standard deviation. XAIR@10 and MDS are defined only for MEIRA variants (--- otherwise).}
+\label{tab:sota-agent}
+\setlength{\tabcolsep}{1.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccccc}
+\toprule
+System & F1 & AUC & AP & nDCG@5 & nDCG@10 & MAP & MAP@10 & MRR & R-Prec & P@5 & P@10 & XAIR@10 & MDS \\
+\midrule
+BM25 & \MV{0.491}{0.016} & \MV{0.672}{0.020} & \MV{0.450}{0.028} & \MV{0.800}{0.015} & \MV{0.810}{0.015} & \MV{0.733}{0.020} & \MV{0.733}{0.020} & \MV{0.506}{0.017} & \MV{0.559}{0.029} & \MV{0.195}{0.002} & \MV{0.101}{0.001} & --- & --- \\
+TF-IDF & \MV{0.480}{0.017} & \MV{0.659}{0.021} & \MV{0.460}{0.028} & \MV{0.796}{0.015} & \MV{0.807}{0.015} & \MV{0.728}{0.021} & \MV{0.728}{0.021} & \MV{0.504}{0.018} & \MV{0.555}{0.033} & \MV{0.194}{0.002} & \MV{0.101}{0.001} & --- & --- \\
+Dense-IR & \MV{0.650}{0.017} & \MV{0.841}{0.014} & \MV{0.688}{0.024} & \MV{0.898}{0.015} & \MV{0.901}{0.015} & \MV{0.858}{0.020} & \MV{0.858}{0.020} & \MV{0.588}{0.019} & \MV{0.746}{0.037} & \MV{0.199}{0.002} & \MV{0.101}{0.001} & --- & --- \\
+ColBERT-like & \MV{0.740}{0.013} & \MV{0.908}{0.010} & \MV{0.802}{0.019} & \MV{0.936}{0.013} & \MV{0.937}{0.012} & \MV{0.909}{0.017} & \MV{0.909}{0.017} & \MV{0.617}{0.021} & \MV{0.829}{0.031} & \MV{0.200}{0.002} & \MV{0.101}{0.001} & --- & --- \\
+\textbf{MEIRA-full (ours)} & \MV{0.826}{0.015} & \MV{0.957}{0.006} & \MV{0.898}{0.014} & \MV{0.968}{0.008} & \MV{0.969}{0.008} & \MV{0.954}{0.011} & \MV{0.954}{0.011} & \MV{0.644}{0.020} & \MV{0.909}{0.022} & \MV{0.201}{0.002} & \MV{0.101}{0.001} & \MV{0.894}{0.007} & \MV{1.000}{0.000} \\
+\bottomrule
+\end{tabular}}
+\end{table}

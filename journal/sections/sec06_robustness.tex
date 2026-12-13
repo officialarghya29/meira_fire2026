@@ -1,48 +1,43 @@
 \section{Robustness of the Statistical Comparisons}
 \label{sec:rob}
 
-\subsection{Statistical setup}
+\subsection{Setup}
 \label{sec:rob-setup}
 
-This section asks whether the reported performance differences are
-statistically reliable and whether they survive the choices made about how
-significance is decided. For each dataset and headline metric (F1, nDCG@10,
-MAP, MRR) a two-sided paired $t$-test is run across the ten seeds ($df = 9$)
-for \textbf{every pair of the eight systems}, which gives 28 comparisons per
-dataset and metric, 224 in total. Because all systems share the same per-seed
-test splits, the comparisons are naturally paired, and the $t$-statistic
-preserves direction: the higher-mean system appears on the left of each
+A ranking difference can be real and still depend on how significance is
+decided. This section checks both. For each dataset and headline metric (F1,
+nDCG@10, MAP, MRR) I run a two-sided paired $t$-test across the ten seeds
+($df = 9$) for every pair of the eight systems. That is 28 comparisons per
+dataset and metric, or 224 in total. All systems share the per-seed test
+splits, so the comparisons pair naturally, and the sign of the $t$-statistic
+keeps the direction: the system with the higher mean sits on the left of each
 inequality.
 
-With 28 simultaneous tests per family, uncorrected $p$-values overstate the
-evidence, so multiplicity correction is part of the primary analysis.
-\textbf{Holm--Bonferroni step-down adjustment} \citep{holm1979simple} is used
-as the primary correction; it controls the family-wise error rate and remains
-strictly more powerful than plain Bonferroni.
-\textbf{Bonferroni correction} (threshold $\alpha/28 \approx 0.0018$ at
-$\alpha = 0.05$) is reported as a stress test. Throughout, ``significant''
-means corrected $p < \alpha$, and a pair is \textbf{lost} when it is
-significant under Holm but not under Bonferroni.
+Twenty-eight tests in one family will inflate the evidence if they are read
+raw, so correction is part of the primary analysis. The main correction is
+\textbf{Holm--Bonferroni step-down} \citep{holm1979simple}, which controls the
+family-wise error rate and stays more powerful than plain Bonferroni.
+\textbf{Bonferroni} at $\alpha/28 \approx 0.0018$ for $\alpha = 0.05$ is
+reported as a stress test. ``Significant'' means corrected $p < \alpha$. A
+pair is \textbf{lost} when Holm passes it and Bonferroni does not.
 
-\subsection{Multiplicity correction: Holm versus Bonferroni}
+\subsection{Holm against Bonferroni}
 \label{sec:rob-corr}
 
-At $\alpha = 0.05$ the raw analysis finds 28/28 comparisons significant on
-both datasets for F1, nDCG@10 and MAP, and 27/28 for MRR. The single
-non-significant raw comparison is \textbf{BM25 versus TF-IDF} under MRR
-($p = 0.3351$ / 0.1554 on FIRE-AgentIR-2026 / FIRE-CrossLingIR-2026), a
-near-tie that is never significant at any threshold examined.
+At $\alpha = 0.05$ the raw analysis finds 28 of 28 comparisons significant on
+both datasets for F1, nDCG@10 and MAP, and 27 of 28 for MRR. The one raw
+non-significant comparison is \textbf{BM25 against TF-IDF} under MRR, at
+$p = 0.3351$ on FIRE-AgentIR-2026 and $p = 0.1554$ on FIRE-CrossLingIR-2026.
+That near-tie never becomes significant at any threshold I test.
 
-\textbf{Holm--Bonferroni leaves every raw-significant comparison intact.} The
-corrected counts are identical to the raw counts on every metric and dataset
-(F1, nDCG@10, MAP: 28/28; MRR: 27/28). Holm applies its smallest multipliers
-(1--2) to the largest raw $p$-values, so marginal comparisons (raw
-$p \approx 0.002$--0.046, for example MRR on FIRE-AgentIR-2026:
-$p = 0.0236 \rightarrow 0.0472$) still pass, while all remaining comparisons
-have raw $p \leq 0.001$. Under the harsher Bonferroni correction, however,
-those same marginal pairs drop out. \Cref{tab:corr-counts} summarises the
-counts, and the eight lost pair-instances are enumerated in
-\Cref{tab:lost-pairs}.
+\textbf{Holm--Bonferroni keeps every raw-significant comparison.} The
+corrected counts equal the raw counts on every metric and dataset: 28/28 for
+F1, nDCG@10 and MAP, 27/28 for MRR. Holm applies its smallest multipliers,
+1 or 2, to the largest raw $p$-values, so the marginal comparisons still pass;
+one example is MRR on FIRE-AgentIR-2026, which moves from $p = 0.0236$ to
+0.0472. Everything else has raw $p \leq 0.001$. Bonferroni is harsher, and the
+marginal pairs fall out there. \Cref{tab:corr-counts} gives the counts;
+\Cref{tab:lost-pairs} lists the eight lost pair-instances.
 
 \begin{table}[tb]
 \centering
@@ -68,11 +63,10 @@ MRR & FIRE-CrossLingIR-2026 & 27/28 & 27/28 & 26/28 & 1 \\
 \end{tabular}
 \end{table}
 
-The eight lost pair-instances belong to exactly two comparison families ---
-\textbf{BM25 versus TF-IDF} (the two classical baselines) and
-\textbf{MEIRA-no-decay versus ColBERT-like} (the strongest ablation variant
-against the strongest neural baseline) --- and they never involve
-MEIRA-full (\Cref{tab:lost-pairs}).
+The eight lost pair-instances fall into two families: \textbf{BM25 against
+TF-IDF}, the two classical baselines, and \textbf{MEIRA-no-decay against
+ColBERT-like}, the strongest ablation against the strongest neural baseline.
+None of them involves MEIRA-full (\Cref{tab:lost-pairs}).
 
 \begin{table}[tb]
 \centering
@@ -98,18 +92,16 @@ MRR & CrossLing & no-decay $>$ ColBERT & 0.0023 & 0.0045 & 0.0635 & 4.21 \\
 \end{tabular}
 \end{table}
 
-The key observation is what is \textbf{not} in \Cref{tab:lost-pairs}: every
-comparison involving \textbf{MEIRA-full}, including the comparison with the
-best baseline ColBERT-like, remains significant at $p < 0.0001$ even after
-Bonferroni correction, on every metric and dataset. The headline superiority
-claim therefore does not depend on which correction is chosen.
+What matters here is what the table does not contain. Every comparison that
+involves \textbf{MEIRA-full}, including the one against the best baseline
+ColBERT-like, stays significant at $p < 0.0001$ after Bonferroni correction on
+every metric and dataset. The headline claim does not depend on the choice of
+correction.
 
-\Cref{fig:ordering} tracks the rank of every system across the four
-ranking-quality metrics and flags the systems involved in adjacencies that
-remain non-significant after Holm correction (dashed lines), which are the
-only places where the reported ordering could flip. MEIRA-full holds rank 1
-on both datasets and every metric, and BM25 versus TF-IDF is the sole fragile
-comparison.
+\Cref{fig:ordering} follows each system's rank across the four
+ranking-quality metrics and marks the adjacencies that remain non-significant
+after Holm, which are the places where the order could change. MEIRA-full
+holds rank 1 everywhere. BM25 against TF-IDF is the only fragile comparison.
 
 \begin{figure}[tb]
 \centering
@@ -120,34 +112,32 @@ Holm-non-significant adjacencies.}
 \label{fig:ordering}
 \end{figure}
 
-\subsection{Threshold sensitivity: $\alpha \in \{0.01, 0.05, 0.10\}$}
+\subsection{Threshold sensitivity}
 \label{sec:rob-alpha}
 
-To verify that the verdicts are not an artefact of the $\alpha = 0.05$
-convention, every comparison is re-evaluated at $\alpha = 0.01$ and
-$\alpha = 0.10$; the $p$-values are threshold-independent, and only the
-verdicts move. Two conclusions hold.
+A verdict can also depend on the $\alpha = 0.05$ convention itself, so every
+comparison is re-evaluated at 0.01 and at 0.10. The $p$-values do not change
+with the threshold; only the verdicts move. Two things hold.
 
 \textbf{F1 is invariant.} All 28 comparisons are significant under every
-correction at every $\alpha$ on both datasets, so the F1 leaderboard is
-completely insensitive to both the correction and the threshold.
+correction at every $\alpha$ on both datasets. The F1 ordering is insensitive
+to both choices.
 
-\textbf{Holm is nearly threshold-stable.} Across the 24 dataset $\times$
-metric $\times$ threshold conditions, Holm's adjustment flips exactly
-\textbf{one} raw-significant verdict: at $\alpha = 0.01$,
-MEIRA-no-decay $>$ ColBERT-like on FIRE-AgentIR-2026 (raw $p = 0.0071 < 0.01$,
-Holm $p = 0.0141 > 0.01$) drops out. The other $\alpha = 0.01$ reductions are
-raw-threshold effects, since raw $p$-values of 0.0105--0.0458 already exceed
-0.01; the MRR non-significance of BM25 versus TF-IDF is inherited by Holm at
-every threshold.
+\textbf{Holm barely moves.} Across the 24 combinations of dataset, metric and
+threshold, Holm flips exactly \textbf{one} raw-significant verdict: at
+$\alpha = 0.01$, MEIRA-no-decay $>$ ColBERT-like on FIRE-AgentIR-2026 has raw
+$p = 0.0071$ and Holm $p = 0.0141$, so it drops out. The other losses at 0.01
+come from the raw threshold, since raw values of 0.0105 to 0.0458 already
+exceed 0.01. The MRR non-significance of BM25 against TF-IDF is inherited by
+Holm at every threshold.
 
-Bonferroni is where the threshold binds. At $\alpha = 0.01$ it drops more
-comparisons (for example MAP on FIRE-CrossLingIR-2026: 24/28, with a few
-CrossLing micro-gaps joining the fragile families), whereas at
-$\alpha = 0.10$ it \emph{recovers} exactly two of the eight losses at
-$\alpha = 0.05$ (MRR no-decay $>$ ColBERT-like on CrossLing, $p = 0.0635$;
-MAP BM25 $>$ TF-IDF on AgentIR, $p = 0.0946$). In total, 14 pair-instances
-across the sweep are \textbf{$\alpha$-sensitive}, and \textbf{none of them
-involves MEIRA-full}. The unstable comparisons are again the two fragile
-families plus a few tight ablation-tier gaps on CrossLing; no ordering
-\emph{direction} ever flips, and only the verdict changes.
+Bonferroni is where the threshold bites. At $\alpha = 0.01$ it drops more
+comparisons; MAP on FIRE-CrossLingIR-2026, for example, falls to 24/28 as a
+few CrossLing micro-gaps join the fragile families. At $\alpha = 0.10$ it
+recovers exactly two of the eight losses at 0.05: MRR no-decay $>$
+ColBERT-like on CrossLing at $p = 0.0635$, and MAP BM25 $>$ TF-IDF on AgentIR
+at $p = 0.0946$. Altogether 14 pair-instances across the sweep are
+\textbf{$\alpha$-sensitive}, and \textbf{none of them involves MEIRA-full}.
+The unstable cases are the same two families plus a few tight gaps in the
+CrossLing ablation tier. No ordering direction ever flips; only the verdict
+does.

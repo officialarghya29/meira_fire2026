@@ -1,52 +1,46 @@
-\section{The MEIRA Approach}
+\section{Proposed Methodology}
 \label{sec:method}
 
 \subsection{System overview}
 \label{sec:method-overview}
 
-MEIRA is a retrieval agent for conversational sessions. It answers each turn
-of a conversation by ranking the candidate documents of that conversation
-with a relevance score, and it carries three components that a stateless
-retriever lacks: an episodic memory bank, a temporal-decay mechanism defined
-over that bank, and an attribution head that explains each retrieved
-document.
+MEIRA answers each turn of a conversation by ranking the candidate documents
+of that conversation with a relevance score. Three components separate it from
+a stateless retriever: an episodic memory bank, a decay mechanism defined over
+that bank, and an attribution head that explains each retrieved document.
 
-\textbf{Episodic memory bank.} The agent maintains a bank of $S = 64$ slots
-that persists retrieval-relevant state across the turns of a session, so that
-context established early in a conversation remains available when it becomes
-decisive in a later turn. Each retrieval records which slots the agent
-accesses; this access record is the input to the memory-diversity score
-(Section~\ref{sec:method-mds}) and makes memory utilisation observable
-rather than assumed.
+\textbf{Episodic memory bank.} The agent keeps $S = 64$ slots that persist
+retrieval-relevant state across the turns of a session. Context established
+early stays available when it becomes decisive later. Every retrieval records
+the slots it touched. That access record feeds the memory diversity score
+(Section~\ref{sec:method-mds}) and makes memory use observable instead of
+assumed.
 
-\textbf{Temporal decay.} Recency is not uniform across a session. A
-temporal-decay mechanism defined over the memory bank down-weights stale
-memories, following the cognitive-style forgetting used in memory-augmented
-LLM systems (Section~\ref{sec:rw-memory}). Because decay is defined
-\emph{over} the bank, the two components are coupled: the no-memory variant
-of the ablation disables decay as well, and the memory contribution therefore
-absorbs decay's own contribution. The component attributions reported in
-Section~\ref{sec:results-ablation} are consequently conservative rather than
-orthogonal.
+\textbf{Temporal decay.} Recency is not uniform inside a session. A decay
+mechanism defined over the bank down-weights entries that have gone stale,
+following the cognitive-style forgetting used in memory-augmented LLM systems
+(Section~\ref{sec:rw-memory}). The definition matters for the ablation.
+Because decay is defined \emph{over} the bank, the no-memory variant disables
+decay too, so the memory delta absorbs the decay contribution. The component
+attributions in Section~\ref{sec:results-ablation} are therefore conservative,
+not orthogonal.
 
-\textbf{XAI attribution head.} The retrieval score alone does not state why a
-document was retrieved. The attribution head emits a normalised confidence
-$xai\_conf(d) \in [0,1]$ for each retrieved document $d$, which is reported
-alongside the ranking and enters the explainability-adjusted score
+\textbf{XAI attribution head.} A relevance score on its own says nothing about
+why a document was returned. The head emits a normalised confidence
+$xai\_conf(d) \in [0,1]$ for each retrieved document $d$. The value is
+reported with the ranking and enters the explainability-adjusted score
 (Section~\ref{sec:method-xair}).
 
-The three components are evaluated jointly as \textbf{MEIRA-full} and
-individually through three ablated variants that remove exactly one component
-each (Section~\ref{sec:setup-models}). This design allows the contribution of
-memory, decay and attribution to be separated on the same data and under the
-same protocol.
+The three components run together as \textbf{MEIRA-full}, and three variants
+remove one component each (Section~\ref{sec:setup-models}). Removing one at a
+time on the same data under the same protocol is what makes the contributions
+comparable.
 
-\subsection{XAIR@K: an explainability-adjusted retrieval score}
+\subsection{XAIR@K: a score that includes explanation quality}
 \label{sec:method-xair}
 
-Standard ranking metrics reward the position of relevant documents and are
-indifferent to whether the system can justify a hit. XAIR@K penalises a system
-that retrieves the right documents but cannot explain \emph{why}:
+Ranking metrics reward position and ignore justification. XAIR@K penalises a
+system that retrieves the right document but cannot say why:
 \begin{equation}
 \mathrm{XAIR@K} = (1-w)\cdot\mathrm{nDCG@K}
   + w\cdot\operatorname*{mean}_{%
@@ -54,23 +48,23 @@ that retrieves the right documents but cannot explain \emph{why}:
     \mathrm{xai\_conf}(d),
 \label{eq:xair}
 \end{equation}
-where $w = 0.25$ and $\mathrm{xai\_conf}(d) \in [0,1]$ is the normalised XAI
-confidence of document $d$. A correct-but-unexplainable retrieval therefore
-scores below a correct-and-explainable one. XAIR@K is defined only for models
-that have an XAI component, that is, the MEIRA variants. Baselines without an
-attribution head are marked ``---'' and receive no penalty for the missing
-component.
+where $w = 0.25$ and $\mathrm{xai\_conf}(d) \in [0,1]$ is the normalised
+confidence attached to document $d$. A correct but unexplained hit therefore
+scores below a correct and explained one. The metric is defined only for
+models with an attribution head, which in this study means the MEIRA variants.
+Baselines are marked ``---'' in that column and take no penalty for the
+missing component.
 
-\subsection{MDS: memory diversity score}
+\subsection{MDS: how much of the memory a system uses}
 \label{sec:method-mds}
 
-MDS measures how much of the episodic memory bank a system actually uses:
+MDS measures utilisation of the episodic memory bank:
 \begin{equation}
 \mathrm{MDS} = \frac{\left|\text{unique memory slots accessed across all
 queries}\right|}{S}, \qquad S = 64.
 \label{eq:mds}
 \end{equation}
-MDS ranges over $[0,1]$. Low values indicate memory under-utilisation, or
-mode collapse, in which the system concentrates its retrievals on a small
-part of the bank; a healthy bank is expected to exceed 0.3. MDS is defined
-only for models with an episodic memory component.
+The value lies in $[0,1]$. A low value means the system concentrates its
+retrievals on a small part of the bank, which is the failure mode I call mode
+collapse. A healthy bank is expected to exceed 0.3. MDS is defined only for
+models that have an episodic memory component.

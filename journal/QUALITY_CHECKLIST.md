@@ -1,39 +1,79 @@
-# Final quality checklist
+# Journal submission readiness checklist
 
-Audit of `mainv2_journal_manuscript.pdf` against the manuscript requirements.
-Status: PASS, WARN (checked, needs an author decision), or FAIL (not met).
+Audit of `mainv2_journal_manuscript.pdf` (18 pages) against the required
+journal structure and standards. Status: PASS, WARN (checked, needs an author
+decision), FAIL (not met).
 
-| # | Requirement | Status | Evidence / note |
+## Structure
+
+| # | Required element | Status | Note |
 |---|---|---|---|
-| 1 | Abstract represents the paper | PASS with caveat | 249 words; background, gap, method, findings, conclusion, and one sentence on the status of the numbers. The caveat is issue 1 of the revision report. |
-| 2 | Introduction establishes the research problem | PASS | Sections 1.1 (motivation) and 1.2 (research gap). |
-| 3 | Research gap is explained | PASS | Section 1.2, taken from the original gap paragraph. |
-| 4 | Methodology is consistent with the implementation | WARN | Metric equations and the ablation registry match the code and the archived results. The source has no formal specification of the memory write/read rules, the decay schedule or the attribution head; the manuscript does not invent them (revision report, issue 2). |
-| 5 | All experimental results are genuine | FAIL (disclosed) | The scores are harness outputs from calibrated distributions, not trained models. Disclosed in the abstract, in Section 4.4 and in limitation 1. Regeneration from checkpoints is required before citation. |
-| 6 | All numerical values are consistent | PASS | Script check: every value of the original tables is present in the new PDF. Deltas use unrounded means (issue 6). |
-| 7 | Figures and tables are numbered correctly | PASS | 9 tables (dataset statistics, system registry, 2 leaderboards, 2 ablation, 1 delta table, correction counts, lost pairs) and 3 figures; sequential numbers, every one referenced in the text. |
-| 8 | Equations are correctly formatted | PASS | Equations 1 (XAIR@K) and 2 (MDS), numbered and referenced. Symbols defined in the text. |
-| 9 | In-text citations all appear in the list | PASS | 20 citations, 20 entries, no undefined citation. |
-| 10 | References are genuine and verifiable | PASS (inherited) | The 20 entries were verified in the original project; no entry was added or altered beyond removing four internal notes. One BibTeX field warning (issue 8 of the report). |
-| 11 | No unsupported claims | PASS | The Discussion adds no number and no claim beyond the Results, Related Work and Limitations text. The new statement in Section 2.1 is supported by its citation. |
-| 12 | No contradictions between sections | PASS | Deliberateness checked: the shallow-cutoff tie, the fragile comparison families and the simulated harness are stated in the same terms in the abstract, results, discussion and conclusion. |
-| 13 | Conclusion is consistent with the findings | PASS | Three findings restated with the same numbers; scope limited to the harness and the two benchmarks (Section 8.1). |
-| 14 | No remaining spelling or grammar errors | PASS (checked) | Proofread pass 1 completed; no spelling errors found in the rebuilt text. A native-speaker read of the final PDF is still recommended. |
-| 15 | Manuscript follows applicable journal guidelines | WARN | No target journal was specified, so a neutral layout is used: single column, numbered sections, numeric references, 249-word abstract, tables and figures referenced in text. Journal-specific limits are unchecked (issue 3). |
+| 1 | Title | PASS | Unchanged; it still names the agent and both task settings. |
+| 2 | Author name and affiliation | PASS | Arghya Bose, KIIT (Deemed to be University), Bhubaneswar, Odisha, India. |
+| 3 | Corresponding author | PASS | Footnote on the title page with `officialarghya29@gmail.com`. |
+| 4 | Abstract | PASS | 237 words; background, gap, method, findings, status of the numbers. |
+| 5 | Keywords | PASS | Eight terms taken from the paper's own vocabulary. |
+| 6 | Introduction | PASS | Section 1, with 1.1 motivation and 1.2 research gap. |
+| 7 | Related Work | PASS | Section 2, six subsections. |
+| 8 | Proposed Methodology | PASS | Section 3, with two numbered equations. |
+| 9 | Experimental Setup | PASS | Section 4, five subsections. |
+| 10 | Results and Evaluation | PASS | Section 5, leaderboard and ablation. |
+| 11 | Discussion | PASS | Section 7, four subsections including limitations. |
+| 12 | Conclusion and Future Work | PASS | Section 8. |
+| 13 | Acknowledgements | PASS | Names Prof. Rajdeep Chatterjee for research guidance. |
+| 14 | Funding statement | WARN | Present, bracketed confirmation needed. |
+| 15 | Conflict of interest | WARN | Present, bracketed confirmation needed. |
+| 16 | Data and code availability | PASS | Section with the repository URL and the reproduction route. |
+| 17 | References | PASS | 20 entries, numeric, all cited. |
+
+## Formatting and publication standards
+
+| # | Requirement | Status | Note |
+|---|---|---|---|
+| 1 | Journal author guidelines | WARN | No journal selected, so no guideline set was applied. |
+| 2 | Official publisher template | WARN | Not used, for the same reason. The source is a neutral `article` class; the swap is a class change. |
+| 3 | Not assumed to be IEEE | PASS | Single column, numbered sections, numeric citations. |
+| 4 | No invented details | PASS | No author, credential, reference or result was invented. |
+| 5 | Findings preserved | PASS | Every table value is unchanged; a script check confirms each one appears in the PDF. |
+| 6 | Attribution | PASS | All 20 sources cited; the Acknowledgements credits the research guidance. |
+| 7 | Plagiarism and citation consistency | WARN | Citation consistency checked (20 cited, 20 listed). No plagiarism tool was run here; run one before submission. |
+| 8 | No claim of acceptance or indexing | PASS | No such claim appears. |
+| 9 | Abstract accurately represents the paper | PASS with caveat | The last sentence discloses that the scores come from the harness (open issue 1 of the revision report). |
+| 10 | Methodology matches the implementation | WARN | Metric equations and the ablation registry match the code. The memory write/read rules, decay schedule and attribution-head design are not in the source and were not invented. |
+| 11 | Results are genuine | FAIL (disclosed) | The scores are harness outputs from calibrated distributions. Disclosed in the abstract, Section 4.4 and limitation 1. Regenerate before citing. |
+| 12 | Numerical consistency | PASS | Script check on all original table values. Deltas use unrounded means. |
+| 13 | Figures and tables numbered and referenced | PASS | 9 tables, 3 figures, sequential, each referenced in the text. |
+| 14 | Equations formatted and referenced | PASS | Equations 1 and 2, numbered, symbols defined. |
+| 15 | Citations complete | PASS | 0 undefined citations or references. |
+| 16 | References verifiable | PASS (inherited) | The 20 entries were verified in the original project; four internal notes were removed and nothing was added. |
+| 17 | No unsupported claims | PASS | The Discussion adds no number and no claim beyond Results, Related Work and Limitations. |
+| 18 | No contradictions between sections | PASS | The shallow-cutoff tie, the fragile families and the simulated harness are worded the same way throughout. |
+| 19 | Conclusion matches the findings | PASS | Three findings restated with the same numbers; scope limited to the harness and the two benchmarks. |
+| 20 | Spelling and grammar | PASS | Proofread pass complete; no spelling errors found in the rebuilt text. A native-speaker read is still recommended. |
+| 21 | Consistent terminology | PASS | Metric, benchmark and component names checked by search. |
+| 22 | Professional typography | PASS | 11 pt, 2.5 cm margins, justified, consistent spacing, page numbers. |
+| 23 | Human voice | WARN | Rewritten in a plainer, varied academic register with first-person singular (Section 4 of the revision report). No AI detector was run, so a zero score is not claimed. |
+| 24 | Authorship | WARN | Single author with Prof. Rajdeep Chatterjee in Acknowledgements, as requested. The original paper listed three authors; confirm the change with everyone involved. |
 
 ## Deliverables
 
 | Deliverable | File | Status |
 |---|---|---|
-| 1 Original backup | `original/main_v2_original.tex`, `original/main_v2_original.pdf` | Done (byte-identical copy) |
-| 2 Refined journal manuscript | `mainv2_journal_manuscript.pdf` | Done (19 pages) |
-| 3 Editable source | `main.tex`, `sections/*.tex`, `paper_references.bib` | Done (LaTeX) |
-| 4 Final PDF | `mainv2_journal_manuscript.pdf` | Done |
-| 5 Revision report | `REVISION_REPORT.md` | Done |
-| 6 Quality checklist | `QUALITY_CHECKLIST.md` | This file |
+| Original backup | `original/main_v2_original.tex`, `.pdf` | Done (byte-identical) |
+| Editable manuscript | `main.tex`, `sections/*.tex` | Done |
+| Figures and tables | Reused from `../figures/`, `sections/tab_*.tex` | Done |
+| Final PDF | `mainv2_journal_manuscript.pdf` | Done (18 pages) |
+| Proofreading and formatting report | `REVISION_REPORT.md` | Done |
+| Readiness checklist | `QUALITY_CHECKLIST.md` | This file |
 
-## Not done, by design
+## Before you submit
 
-- No new experiment, model, dataset or reference was added.
-- No number was changed.
-- No journal template was applied, because no journal was named.
+1. Choose the journal, then apply its template, reference style and limits.
+2. Regenerate every number from trained checkpoints, and delete the abstract
+   sentence that discloses the harness.
+3. Add ORCID identifiers and confirm the funding, conflict-of-interest and
+   generative-AI statements.
+4. Confirm the author list and the acknowledgement wording.
+5. Run your own plagiarism check.
+6. Read the PDF once yourself and rewrite any sentence that does not sound
+   like you.

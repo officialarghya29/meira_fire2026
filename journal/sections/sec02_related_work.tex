@@ -1,110 +1,98 @@
 \section{Related Work}
 \label{sec:rw}
 
-\subsection{Classical and neural retrieval}
+\subsection{Lexical and neural retrieval}
 \label{sec:rw-classical}
 
-The two lexical baselines follow the standard formulations: TF-IDF
-term weighting as systematised by \citet{salton1988termweighting} and the
-BM25 probabilistic relevance framework \citep{robertson2009probabilistic}.
-Their neural successors replace sparse matching with dense representations.
-DPR-style bi-encoders embed query and document independently
-\citep{karpukhin2020dense}, whereas late-interaction models such as ColBERT
-keep per-token contextualised embeddings and score documents through
-token-level interactions \citep{khattab2020colbert}. The Dense-IR and
-ColBERT-like baselines used here are canonical representatives of these two
-families; consistent with the literature, the late-interaction model is the
-stronger of the two in our leaderboard (Section~\ref{sec:results-sota}).
-None of these systems maintains state across turns; retrieval-augmented
-systems likewise treat each query as an independent retrieval step
-\citep{lewis2020retrieval}. This statelessness motivates the memory
-mechanisms described next.
+The two lexical baselines follow standard formulations: TF-IDF term weighting
+as systematised by \citet{salton1988termweighting}, and the BM25 probabilistic
+relevance framework \citep{robertson2009probabilistic}. The neural systems
+that followed replace sparse matching with dense representations. A DPR-style
+bi-encoder embeds the query and the document independently
+\citep{karpukhin2020dense}. Late-interaction models such as ColBERT keep
+per-token embeddings and score a pair through token-level interactions
+\citep{khattab2020colbert}. My Dense-IR and ColBERT-like baselines are
+representatives of these two families, and the late-interaction model is the
+stronger of the pair in the leaderboard, as the literature would predict
+(Section~\ref{sec:results-sota}). None of these systems keeps state across
+turns. Retrieval-augmented generation treats each query as an independent
+retrieval step for the same reason \citep{lewis2020retrieval}. That
+statelessness is the problem the next three subsections address.
 
 \subsection{Agentic and conversational IR}
 \label{sec:rw-agentic}
 
-The evaluation setting of this paper --- retrieval over multi-turn
-conversational sessions --- lies at the intersection of two active lines of
-work. On the evaluation side, the TREC conversational-assistance track
-established multi-turn, context-dependent retrieval as a standard task
-\citep{dalton2020cast}, and FIRE has run sustained shared tasks with a strong
-Indian-language and code-mixed emphasis, whose conventions our benchmarks
-mirror \citep{fire2025proceedings}. On the systems side, agentic IR has
-recently been articulated as a shift from static query--document matching to
-goal-directed, iterative retrieval, in which an agent reasons, retrieves and
-adapts over multiple steps \citep{zhang2024agentic}, with follow-up work on
-reasoning-augmented deep-research agents \citep{zhang2025websearch} and on
-simulating search users for realistic multi-turn evaluation
-\citep{zhang2024usimagent}. MEIRA belongs to this paradigm: each conversation
-is a session over which the system accumulates memory and refines its
-retrievals. It differs from the position papers in its concrete mechanisms
---- an episodic memory bank, a decay schedule and an attribution head --- and
-in the way those mechanisms are measured (XAIR@K, MDS).
+My evaluation setting sits between two active lines of work. On the evaluation
+side, the TREC conversational-assistance track made multi-turn,
+context-dependent retrieval a standard task \citep{dalton2020cast}, and FIRE
+has run shared tasks with a strong Indian-language and code-mixed emphasis
+whose conventions my benchmarks follow \citep{fire2025proceedings}. On the
+systems side, agentic IR has been described as a shift from static
+query--document matching to goal-directed iterative retrieval, where an agent
+reasons, retrieves and adapts over several steps \citep{zhang2024agentic}.
+Follow-up work covers reasoning-augmented deep-research agents
+\citep{zhang2025websearch} and simulated search users for realistic multi-turn
+evaluation \citep{zhang2024usimagent}. MEIRA belongs to this line: a
+conversation is a session in which the system accumulates memory and refines
+its retrievals. The difference from the position papers is concrete. They
+describe the paradigm; I implement three specific mechanisms and measure them.
 
-\subsection{Memory-augmented LLMs and retrieval}
+\subsection{Memory-augmented LLM systems}
 \label{sec:rw-memory}
 
-The episodic memory bank draws on two influential lines of work on long-term
-memory for LLM-based systems. MemGPT \citep{packer2023memgpt} treats the
-model as an operating system with hierarchical memory tiers that page between
-a main context and archival storage; the 64-slot bank of MEIRA is a
-retrieval-specialised version of this idea that persists \emph{retrieval
-states} rather than raw dialogue. Generative Agents
-\citep{park2023generative} introduced a memory stream with recency,
-importance and relevance scoring, a direct antecedent of the temporally
-decayed memory used here, and MemoryBank \citep{zhong2024memorybank} grounds
-forgetting in the Ebbinghaus curve. MEIRA applies the same intuition to
-retrieval: temporal decay down-weights stale slots, and the ablation
-(Section~\ref{sec:results-ablation}) shows that decay is the second-largest
-contributor ($\Delta$F1 +0.078/+0.086).
+The memory bank borrows from two lines of work on long-term memory. MemGPT
+\citep{packer2023memgpt} treats the model as an operating system with
+hierarchical memory tiers that page between a main context and archival
+storage. MEIRA's 64-slot bank is a retrieval-specific version that persists
+retrieval states instead of raw dialogue. Generative Agents
+\citep{park2023generative} score memories by recency, importance and
+relevance, which is the direct antecedent of the decay used here. MemoryBank
+\citep{zhong2024memorybank} grounds forgetting in the Ebbinghaus curve. MEIRA
+takes the same intuition into retrieval: decay down-weights stale slots, and
+the ablation puts it second among the three components
+($\Delta$F1 +0.078/+0.086, Section~\ref{sec:results-ablation}).
 
-\subsection{Explainable and trustworthy IR}
+\subsection{Explainable IR}
 \label{sec:rw-xai}
 
-The XAI attribution head and XAIR@K position MEIRA within explainable IR.
-\citet{anand2022explainable} survey the field and distinguish
-transparent-by-design from post-hoc methods; they also note the absence of a
-standardised evaluation of explanation quality, which is the gap XAIR@K
-targets. Recent surveys extend this picture to LLM-based systems
-\citep{zhao2024explainability} and to LLM-driven explainable AI
-\citep{bilal2025llms}. The contribution here is measurement-oriented: rather
-than proposing a new attribution method, we propose a \emph{metric} that
-makes explainability part of the leaderboard, and show
-(Section~\ref{sec:results-ablation}) that the attribution head is the sole
-driver of XAIR@10 ($\Delta$XAIR@10 +0.894/+0.886).
+The attribution head and XAIR@K place the work inside explainable IR.
+\citet{anand2022explainable} survey the field, separate transparent-by-design
+methods from post-hoc ones, and note that explanation quality still lacks a
+standard evaluation. That missing evaluation is what XAIR@K tries to supply.
+Surveys of LLM explainability \citep{zhao2024explainability} and of LLM-driven
+explainable AI \citep{bilal2025llms} extend the same picture. My contribution
+here is a measurement, not a new attribution method. The head is the only
+component that moves XAIR@10
+($\Delta$XAIR@10 +0.894/+0.886, Section~\ref{sec:results-ablation}), which is
+the point: the metric registers something that the ranking metrics ignore.
 
-\subsection{Hard negatives, evaluation practice and the proposed metrics}
+\subsection{Hard negatives and evaluation practice}
 \label{sec:rw-hardneg}
 
-Two further strands inform the evaluation design. The first is hard-negative
-construction. Sibling-topic negatives follow the established finding that
-hard negatives --- topically confusable distractors --- make ranking tasks
-non-trivial and drive the separation between lexical and neural systems
-\citep{karpukhin2020dense,wischounig2026negative}; the corpus statistics
-confirm this property, with 67.1\% / 63.9\% of negatives drawn from sibling
-topics. The second is evaluation methodology. LLM-as-judge approaches
-meta-evaluate agreement with human judgements \citep{li2024llmsjudges}, and
-answerability-aware metrics argue that graded relevance alone
-under-describes retrieval quality \citep{farzi2024exam}. The two proposed
-metrics sit in the same conversation: XAIR@K states that a
-\emph{correct-but-unexplainable} hit is worth less than a
-\emph{correct-and-explained} one, and MDS states that a system's utilisation
-of its own memory is measurable and reportable. Standard graded-relevance
-metrics are blind to both properties.
+Two strands shape the evaluation design. Hard negatives first. Sibling-topic
+distractors follow the finding that topically confusable negatives make a
+ranking task non-trivial and separate lexical from neural systems
+\citep{karpukhin2020dense,wischounig2026negative}. My corpora confirm the
+property: 67.1\% and 63.9\% of negatives are drawn from sibling topics.
+Evaluation methodology second. LLM-as-judge work meta-evaluates agreement with
+human judgements \citep{li2024llmsjudges}, and answerability-aware metrics
+argue that graded relevance alone does not describe retrieval quality
+\citep{farzi2024exam}. The two proposed metrics continue that argument.
+XAIR@K says a correct but unexplained hit is worth less than a correct and
+explained one; MDS says a system's use of its own memory can be measured and
+reported. Neither property is visible to a standard graded-relevance metric.
 
 \subsection{Positioning}
 \label{sec:rw-positioning}
 
-In summary, MEIRA is an agentic retrieval system
-(Section~\ref{sec:rw-agentic}) whose defining mechanisms are memory with
-forgetting (Section~\ref{sec:rw-memory}) and explainability
-(Section~\ref{sec:rw-xai}), evaluated on benchmarks that stress hard
-negatives and cross-lingual multi-turn retrieval
+MEIRA is an agentic retrieval system (Section~\ref{sec:rw-agentic}) built
+around memory with forgetting (Section~\ref{sec:rw-memory}) and
+explainability (Section~\ref{sec:rw-xai}). I read its results against
+benchmarks that stress hard negatives and cross-lingual retrieval
 (Sections~\ref{sec:rw-classical}, \ref{sec:rw-agentic}
-and~\ref{sec:rw-hardneg}). Its novelty is not any single mechanism, since all
-three exist in the literature, but their \emph{coupling inside one retrieval
-agent} and the \emph{measurement} of them: XAIR@K and MDS make
-explainability and memory utilisation first-class entries in the
-leaderboard. Section~\ref{sec:results} onwards holds MEIRA to the same
-statistical standard as any leaderboard claim, with paired tests,
-multiplicity correction and a threshold sweep.
+and~\ref{sec:rw-hardneg}). No single mechanism here is new; all three exist in
+the literature. The contribution is the combination inside one retrieval agent
+and the way it is measured. XAIR@K and MDS put explainability and memory use
+on the leaderboard as reported quantities, and
+Sections~\ref{sec:results}--\ref{sec:rob} hold the resulting claims to paired
+tests, multiplicity correction and a threshold sweep.

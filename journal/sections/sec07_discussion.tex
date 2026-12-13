@@ -4,111 +4,102 @@
 \subsection{What the results show}
 \label{sec:disc-what}
 
-The results support a single, bounded claim. A retrieval agent that remembers
-the state of a session, forgets stale state, and can explain its retrievals
-performs better on ranking quality than stateless lexical and neural
-baselines, and it does so on both a multi-turn agentic benchmark and a
-cross-lingual benchmark. The claim is bounded in three ways: it is a claim
-about ranking quality rather than precision at shallow cutoffs, on two
-synthetic benchmarks, and with scores produced by the evaluation harness
-rather than by trained checkpoints
-(Section~\ref{sec:disc-limitations}).
+The results support one bounded claim. A retrieval agent that remembers the
+state of a session, forgets stale state and can explain its retrievals ranks
+better than stateless lexical and neural baselines, on a multi-turn benchmark
+and on a cross-lingual one. The claim is bounded in three ways: it concerns
+ranking quality rather than precision at shallow cutoffs, it rests on two
+synthetic benchmarks, and its scores come from the evaluation harness rather
+than from trained checkpoints (Section~\ref{sec:disc-limitations}).
 
-The ablation answers a second question, namely which of the three mechanisms
-carries the gain. In this setting the order is stable at
-memory $>$ decay $>$ XAI on every ranking metric and both datasets. Two
-observations follow. First, preserving session state (memory) matters more
-for ranking quality than the forgetting policy (decay): removing the bank
-costs more than removing decay, and removal of the bank also collapses MDS to
-zero, which is the expected signature of mode collapse in a memory-less
-agent. Second, the attribution head is close to a measurement component
-rather than a ranking component. Its removal costs little ranking quality but
-removes the explainability-adjusted score entirely, which shows that XAIR@K
-measures a property that ranking metrics do not see.
+The ablation answers a second question, namely where the gain comes from. In
+this setting the order memory $>$ decay $>$ XAI holds on every ranking metric
+and both datasets. Two readings follow. Keeping session state matters more for
+ranking than the forgetting policy does: removing the bank costs more than
+removing decay, and it also drives MDS to zero, which is what memory collapse
+should look like. The attribution head, by contrast, is close to a measurement
+component. It costs little ranking quality when removed, but it takes the
+explainability-adjusted score with it, which shows that XAIR@K is registering
+a property the ranking metrics do not see.
 
 \subsection{Comparison with previous work}
 \label{sec:disc-prior}
 
-The baseline ordering is consistent with the retrieval literature: the
-late-interaction model outperforms the bi-encoder, which in turn outperforms
-the lexical systems \citep{karpukhin2020dense,khattab2020colbert}. The memory
-design follows the hierarchical-memory and memory-stream lines of work
-\citep{packer2023memgpt,park2023generative,zhong2024memorybank}, and the
-decay mechanism is a retrieval-specific form of the recency-weighted
-forgetting that these systems propose. The explainability contribution
-differs in kind from the explainable IR literature
-\citep{anand2022explainable,zhao2024explainability}: it does not introduce a
-new attribution method, but makes explanation quality an explicit term of the
-leaderboard through XAIR@K. In that respect the two proposed metrics answer
-the absence of a standardised evaluation of explanation quality noted in the
-survey literature, and they complement evaluation work that argues graded
-relevance alone under-describes retrieval quality
+The baseline order matches the retrieval literature: the late-interaction
+model beats the bi-encoder, and both beat the lexical systems
+\citep{karpukhin2020dense,khattab2020colbert}. The memory design follows the
+hierarchical-memory and memory-stream work
+\citep{packer2023memgpt,park2023generative,zhong2024memorybank}, and the decay
+mechanism is a retrieval-specific form of the recency-weighted forgetting that
+those systems propose. The explainability contribution differs in kind from
+the explainable IR literature
+\citep{anand2022explainable,zhao2024explainability}. I do not offer a new
+attribution method; I make explanation quality a term of the leaderboard
+through XAIR@K. That answers, in a small way, the missing standard evaluation
+of explanation quality noted in the survey literature, and it complements work
+arguing that graded relevance alone under-describes retrieval quality
 \citep{li2024llmsjudges,farzi2024exam}.
 
 \subsection{Design implications}
 \label{sec:disc-implications}
 
-Three design implications follow from the ablation and the robustness
-analysis, each stated for the setting studied here. First, a small,
-explicitly tracked memory is sufficient to produce a large and consistent
-gain, since a 64-slot bank already reaches full utilisation (MDS = 1.000) on
-both benchmarks. Second, forgetting is worth implementing but is the smaller
-of the two memory-side levers, and its effect is measured conservatively here
-because the no-memory variant also disables decay. Third, an attribution head
-should be evaluated with a metric that is sensitive to it: on standard
-ranking metrics the head is nearly invisible, and only XAIR@K separates the
-variants that have it from those that do not.
+Three implications follow from the ablation and the robustness analysis. Each
+is stated for the setting studied here. A small, explicitly tracked memory is
+enough to produce a large and consistent gain, since a 64-slot bank already
+reaches full utilisation (MDS = 1.000) on both benchmarks. Forgetting is worth
+implementing but is the smaller of the two memory-side levers, and its effect
+is measured conservatively because the no-memory variant switches decay off as
+well. An attribution head should be evaluated with a metric that can see it:
+on standard ranking metrics the head is nearly invisible, and only XAIR@K
+separates the variants that have it from those that do not.
 
 \subsection{Limitations}
 \label{sec:disc-limitations}
 
-The limitations are stated in decreasing order of severity.
+The limits are listed in decreasing order of severity.
 
 \begin{enumerate}
-  \item \textbf{The reported scores come from a simulated harness.} This is
-        the most important caveat. In the current implementation,
-        \texttt{model\_sim.py} draws each system's relevance scores from
-        calibrated distributions instead of running trained checkpoints, so
-        the reported magnitudes are pipeline-validation artefacts rather than
-        experimental results. The protocol, metrics and statistical machinery
-        are real and verified; only the score distributions are synthetic.
-        Every table and figure must therefore be regenerated from trained
-        models before these numbers are cited as model performance.
+  \item \textbf{The scores come from a simulated harness.} This is the
+        important one. \texttt{model\_sim.py} draws each system's relevance
+        scores from calibrated distributions instead of running trained
+        checkpoints, so the magnitudes reported here are pipeline-validation
+        artefacts, not experimental results. The protocol, the metrics and the
+        statistics are real and verified; the score distributions are not.
+        Every table and figure needs regeneration from trained models before
+        these numbers are cited as model performance.
 
   \item \textbf{The benchmarks are synthetic.} FIRE-AgentIR-2026 and
         FIRE-CrossLingIR-2026 are generated programmatically and
-        deterministically (seed 42) to mirror FIRE-style conventions; they
-        are not collections of human-annotated documents. Their difficulty
-        regimes (hard-negative density $\approx$1.6--1.8 per positive, label
-        noise 5--6\%) are realistic, but generalisation to naturalistic
+        deterministically at seed 42 to follow FIRE-style conventions. They
+        are not collections of human-annotated documents. The difficulty
+        regimes are realistic, with about 1.6 to 1.8 hard negatives per
+        positive and 5 to 6\% label noise, but generalisation to naturalistic
         corpora and real sessions is untested.
 
   \item \textbf{Shallow-cutoff precision does not separate the systems.} At
-        P@5 and P@10 all systems are effectively tied (P@10 = 0.101$\pm$0.001
-        / 0.074$\pm$0.002 on FIRE-AgentIR-2026 / FIRE-CrossLingIR-2026). The
-        claim of this paper is superiority in ranking quality, which is
-        stated explicitly, and not raw precision at shallow cutoffs.
+        P@5 and P@10 all systems are effectively tied; P@10 is
+        0.101$\pm$0.001 on FIRE-AgentIR-2026 and 0.074$\pm$0.002 on
+        FIRE-CrossLingIR-2026. The claim is superiority in ranking quality,
+        which is stated explicitly, and not raw precision at shallow cutoffs.
 
-  \item \textbf{Component attributions are conservative, not orthogonal.}
-        Because temporal decay is defined over the memory bank, the no-memory
-        ablation disables decay as well. The memory delta absorbs the
-        contribution of decay, so the ablation order is a lower bound on the
-        share of memory.
+  \item \textbf{The component attributions are conservative.} Decay is defined
+        over the memory bank, so the no-memory variant disables it as well.
+        The memory delta absorbs the decay contribution, and the reported
+        order is therefore a lower bound on the share of memory.
 
   \item \textbf{MDS saturates.} MEIRA-full reaches MDS = 1.000$\pm$0.000 on
-        both datasets, so the metric cannot distinguish a fully utilised bank
-        from a bank that is too small for the task: a 64-slot bank may simply
-        be easier to saturate than a real-world memory.
+        both datasets, so the metric cannot separate a fully used bank from a
+        bank that is simply too small for the task. A 64-slot bank may be
+        easier to saturate than a real-world memory.
 
   \item \textbf{Two comparison families are fragile.} BM25 $>$ TF-IDF and
-        MEIRA-no-decay $>$ ColBERT-like are significant under Holm but not
-        under Bonferroni at $\alpha = 0.05$, and the no-decay boundary also
-        drops under Holm at $\alpha = 0.01$. Neither family involves
-        MEIRA-full, but any claim about them must cite corrected $p$-values
-        and the threshold caveat.
+        MEIRA-no-decay $>$ ColBERT-like pass under Holm but not under
+        Bonferroni at $\alpha = 0.05$, and the no-decay boundary also drops
+        under Holm at $\alpha = 0.01$. Neither family involves MEIRA-full, but
+        claims about them need corrected $p$-values and the threshold caveat.
 
-  \item \textbf{The scope of XAIR@K is restricted.} The metric is defined
-        only for models with an attribution head, so baselines are marked
-        ``---'', and its weight $w = 0.25$ is a design choice whose behaviour
-        under other values is unexplored.
+  \item \textbf{XAIR@K has a narrow scope.} The metric is defined only for
+        models with an attribution head, so baselines are marked ``---'', and
+        the weight $w = 0.25$ is a design choice whose behaviour at other
+        values I have not examined.
 \end{enumerate}

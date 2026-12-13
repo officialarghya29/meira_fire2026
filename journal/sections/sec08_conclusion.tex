@@ -3,90 +3,85 @@
 
 \subsection{Summary}
 
-This paper presented \textbf{MEIRA}, a retrieval agent that couples a 64-slot
-episodic memory bank, a temporal-decay mechanism and an XAI attribution head.
-The agent was evaluated end-to-end on two new FIRE-style benchmarks,
-FIRE-AgentIR-2026 and FIRE-CrossLingIR-2026, which contain sibling-topic hard
-negatives and label noise, and with two new metrics: \textbf{XAIR@K}, an
-explainability-adjusted retrieval score ($w = 0.25$), and \textbf{MDS}, a
-memory diversity score.
+This paper described \textbf{MEIRA}, a retrieval agent with a 64-slot episodic
+memory bank, a temporal-decay mechanism and an XAI attribution head. The agent
+was evaluated on two new FIRE-style benchmarks, FIRE-AgentIR-2026 and
+FIRE-CrossLingIR-2026, which carry sibling-topic hard negatives and label
+noise, and with two new metrics: \textbf{XAIR@K}, an explainability-adjusted
+retrieval score with $w = 0.25$, and \textbf{MDS}, a memory diversity score.
 
-The empirical picture was established across ten seeds with the protocol and
-statistical machinery of Sections~\ref{sec:setup} and~\ref{sec:rob}, namely
-paired $t$-tests with $df = 9$, Holm--Bonferroni correction as the primary
-analysis, Bonferroni correction as a stress test, and an $\alpha$-sensitivity
-sweep. Three findings stand out.
+The picture was established across ten seeds with the protocol of
+Sections~\ref{sec:setup} and~\ref{sec:rob}: paired $t$-tests with $df = 9$,
+Holm--Bonferroni as the primary correction, Bonferroni as a stress test, and
+an $\alpha$-sensitivity sweep. Three findings stand out.
 
 \begin{enumerate}
-  \item \textbf{MEIRA-full is the best system on every ranking metric on both
-        datasets.} Against the strongest baseline (ColBERT-like) it gains
-        +0.087 / +0.099 in F1 (+11.7\% / +14.6\% relative), significant at
-        $p < 0.0001$ and surviving both multiplicity corrections at every
-        threshold examined; no comparison involving MEIRA-full is ever lost.
+  \item \textbf{MEIRA-full leads every ranking metric on both datasets.}
+        Against the strongest baseline, ColBERT-like, the gain is +0.087 and
+        +0.099 in F1, or 11.7\% and 14.6\% relative. Both are significant at
+        $p < 0.0001$, both survive the two multiplicity corrections at every
+        threshold tested, and no comparison involving MEIRA-full is ever
+        lost.
 
-  \item \textbf{The components contribute in a stable order:
-        memory $>$ decay $>$ XAI.} Removing episodic memory costs the most
-        ($\Delta$F1 +0.110 / +0.124) and induces memory mode collapse
-        (MDS $\rightarrow$ 0.000). Temporal decay is second
-        ($\Delta$F1 +0.078 / +0.086). The XAI head costs the least in ranking
-        terms ($\Delta$F1 +0.049 / +0.054) but is the sole driver of the
-        explainability-adjusted score ($\Delta$XAIR@10 +0.894 / +0.886).
+  \item \textbf{The components order as memory $>$ decay $>$ XAI.} Removing
+        episodic memory costs most ($\Delta$F1 +0.110 and +0.124) and drives
+        MDS to 0.000. Decay comes second ($\Delta$F1 +0.078 and +0.086). The
+        XAI head costs least in ranking terms ($\Delta$F1 +0.049 and +0.054)
+        but is the only source of the explainability-adjusted score
+        ($\Delta$XAIR@10 +0.894 and +0.886).
 
-  \item \textbf{The headline result is robust to how significance is
-        decided.} F1 verdicts are 28/28 significant under every correction at
-        every $\alpha$. Holm changes exactly one verdict
-        (no-decay $>$ ColBERT-like at $\alpha = 0.01$). Bonferroni loses at
-        most the BM25-versus-TF-IDF tie and the no-decay/ColBERT boundary,
-        which are the same two fragile families at every $\alpha$, and it
-        never removes a comparison that involves MEIRA-full (14
-        $\alpha$-sensitive pair-instances, none of them ours).
+  \item \textbf{The headline result does not depend on how significance is
+        decided.} F1 is 28/28 significant under every correction at every
+        $\alpha$. Holm changes one verdict, the no-decay comparison against
+        ColBERT-like at $\alpha = 0.01$. Bonferroni loses at most the
+        BM25-versus-TF-IDF tie and the no-decay boundary, which are the same
+        two fragile families at every threshold, and it never removes a
+        comparison that involves MEIRA-full. Of the 14 $\alpha$-sensitive
+        pair-instances, none of them involves MEIRA-full.
 \end{enumerate}
 
-Together these findings support the central claim of the paper: a retrieval
-agent that remembers, forgets and can explain its retrievals is better
-\emph{and} more defensible than stateless lexical or neural baselines. The
-claim holds for the evaluation harness and the two synthetic benchmarks used
-here, and Section~\ref{sec:disc-limitations} states the conditions under which
-it must be re-established.
+Together these findings support the central claim: a retrieval agent that
+remembers, forgets and can explain its retrievals is better and more
+defensible than a stateless lexical or neural baseline. The claim holds for
+this harness and these two synthetic benchmarks, and
+Section~\ref{sec:disc-limitations} sets out the conditions under which it must
+be re-established.
 
 \subsection{Future work}
 \label{sec:concl-future}
 
-Each item below follows from a limitation stated in
-Section~\ref{sec:disc-limitations}.
+Each item below follows from a limitation in Section~\ref{sec:disc-limitations}.
 
 \begin{itemize}
-  \item \textbf{Real checkpoints.} Replace \texttt{simulate\_model()} with
+  \item \textbf{Trained checkpoints.} Replace \texttt{simulate\_model()} with
         forward passes from trained MEIRA models and regenerate every number.
-        The protocol and the scripts are unchanged by this step.
+        The protocol and the scripts do not change.
 
   \item \textbf{Naturalistic benchmarks.} Extend the two synthetic corpora
         with human-annotated, real-document counterparts, ideally through a
-        FIRE shared task, to test the generalisation of both the systems and
-        the metrics.
+        FIRE shared task, to test how the systems and the metrics generalise.
 
-  \item \textbf{Learned decay.} The temporal-decay mechanism is currently
-        fixed. Learning its parameters from data, or conditioning forgetting
-        on memory salience, is a natural next step.
+  \item \textbf{Learned decay.} The decay mechanism is fixed at present.
+        Learning its parameters from data, or conditioning forgetting on
+        salience, is the obvious next step.
 
-  \item \textbf{Larger and heterogeneous memory.} Vary the bank size $S$ and
-        the slot semantics to characterise MDS more finely, and to test
-        whether its saturation is a metric artefact or a real ceiling.
+  \item \textbf{Larger and mixed memory.} Vary the bank size $S$ and the slot
+        semantics to characterise MDS more finely, and to find out whether its
+        saturation is an artefact of the metric or a real ceiling.
 
-  \item \textbf{XAIR weight sensitivity.} Sweep the weight $w$ so that the
-        restricted scope of XAIR@K becomes a robustness result rather than a
-        limitation.
+  \item \textbf{XAIR weight sensitivity.} Sweep $w$ so that the narrow scope
+        of XAIR@K becomes a robustness result rather than a limitation.
 
   \item \textbf{User studies.} Comparing attributed retrievals with
-        attribution-free baselines would complement the XAIR@K evidence with
-        evidence on human trust.
+        attribution-free ones would add evidence on human trust to the
+        XAIR@K evidence.
 \end{itemize}
 
 \subsection{Concluding remarks}
 \label{sec:concl-bottom}
 
-MEIRA shows that coupling episodic memory, temporal decay and explainability
-in one retrieval agent is feasible, measurably better on the benchmarks
-studied here, and robust to every statistical choice examined. The
-architecture and its two metrics are reusable contributions to agentic
-information retrieval.
+MEIRA shows that episodic memory, temporal decay and explainability can be
+combined in one retrieval agent, that the combination is measurably better on
+the benchmarks studied here, and that the result holds under every statistical
+choice examined. The architecture and the two metrics are reusable parts for
+work on agentic information retrieval.

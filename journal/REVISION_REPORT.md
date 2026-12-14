@@ -28,8 +28,9 @@ Build: `cd journal && tectonic main.tex`.
 
 - The manuscript now has **one author, Arghya Bose** (KIIT, Bhubaneswar), with
   the email address given as the corresponding author.
-- **Prof. Rajdeep Chatterjee** is named in the Acknowledgements for research
-  guidance, not as an author.
+- **Prof. Rajdeep Chatterjee** is named on the title page in a guidance line
+  ("Under the guidance of Prof. Rajdeep Chatterjee, KIIT") and in the
+  Acknowledgements, not as an author.
 - **Please check this against your target journal.** The original paper listed
   three authors (Bose, Tripathi, Chatterjee). Removing a named co-author and
   moving another to Acknowledgements is a decision only the authors can take;

@@ -9,8 +9,8 @@ decision), FAIL (not met).
 | # | Required element | Status | Note |
 |---|---|---|---|
 | 1 | Title | PASS | Unchanged; it still names the agent and both task settings. |
-| 2 | Author name and affiliation | PASS | Arghya Bose, KIIT (Deemed to be University), Bhubaneswar, Odisha, India. |
-| 3 | Corresponding author | PASS | Footnote on the title page with `officialarghya29@gmail.com`. |
+| 2 | Author name and affiliation | PASS | Arghya Bose, KIIT (Deemed to be University), Bhubaneswar, Odisha, India, with a guidance line for Prof. Rajdeep Chatterjee. |
+| 3 | Corresponding author | PASS | Email on the title page and a corresponding-author footnote. |
 | 4 | Abstract | PASS | 237 words; background, gap, method, findings, status of the numbers. |
 | 5 | Keywords | PASS | Eight terms taken from the paper's own vocabulary. |
 | 6 | Introduction | PASS | Section 1, with 1.1 motivation and 1.2 research gap. |
@@ -20,7 +20,7 @@ decision), FAIL (not met).
 | 10 | Results and Evaluation | PASS | Section 5, leaderboard and ablation. |
 | 11 | Discussion | PASS | Section 7, four subsections including limitations. |
 | 12 | Conclusion and Future Work | PASS | Section 8. |
-| 13 | Acknowledgements | PASS | Names Prof. Rajdeep Chatterjee for research guidance. |
+| 13 | Acknowledgements | PASS | Credits Prof. Rajdeep Chatterjee, matching the guidance line on the title page. |
 | 14 | Funding statement | WARN | Present, bracketed confirmation needed. |
 | 15 | Conflict of interest | WARN | Present, bracketed confirmation needed. |
 | 16 | Data and code availability | PASS | Section with the repository URL and the reproduction route. |

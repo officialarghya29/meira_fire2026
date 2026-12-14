@@ -268,7 +268,9 @@ Corrections made in this pass:
    "none of them" in Section 8.1, and the pipeline box label.
 7. **The bracketed placeholder notes are gone** from Funding, Conflict of
    interest and the AI-use statement. The declarations are now complete
-   sentences the author can amend if needed.
+   sentences the author can amend if needed. The AI-use statement is kept to
+   two sentences: research and knowledge gathering, checked results, author
+   responsibility.
 
 ## 10. Verification
 
@@ -313,8 +315,10 @@ Corrections made in this pass:
    +0.0867 is written as +0.087, while the rounded table values differ by
    0.086. The deltas match the archived JSON, and the original figures are
    kept.
-7. **Placeholders.** Funding, conflict of interest and the generative-AI
-   statement carry bracketed notes for you to confirm or remove.
+7. **Declarations.** The bracketed notes are gone. Funding and conflict of
+   interest are stated in full, and the short AI-use statement says that AI
+   tools were used for research and knowledge gathering only. Read all three
+   once and change the wording if it does not match your case.
 8. **Venue branding.** Both benchmark names refer to FIRE. Check that this is
    still appropriate for a journal outside that community.
 9. **No per-sample predictions are archived.** This blocks the confusion

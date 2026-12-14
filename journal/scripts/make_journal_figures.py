@@ -198,7 +198,7 @@ def fig_pipeline():
         ("1  Benchmarks", "seed 42\n8,400 + 3,200\nhard negatives"),
         ("2  Splits", "stratified\n70/15/15\nseeds 42\u201351\n10-fold CV"),
         ("3  Systems", "4 baselines\n4 variants\nshared splits"),
-        ("4  Metrics", "13 reported\nper conversation\nper seed"),
+        ("4  Metrics", "13 metrics\nper seed\nper dataset"),
         ("5  Inference", "28 pairs\npaired $t$, $df=9$\nHolm / Bonferroni"),
     ]
     bw, gap = 1.82, 0.20
@@ -252,7 +252,7 @@ def fig_benchmarks():
            bottom=[pos[AGENT] + hard[AGENT], pos[CROSS] + hard[CROSS]],
            label="easy negatives", color="#CFCFCF")
     notes = [(0, pos[AGENT], "2,302 positives"), (0, hard[AGENT], "4,094 hard (67.1%)"),
-             (0, easy[AGENT], "2,004 easy"), (1, pos[CROSS], "920 positive"),
+             (0, easy[AGENT], "2,004 easy"), (1, pos[CROSS], "920 positives"),
              (1, hard[CROSS], "1,457 hard (63.9%)"), (1, easy[CROSS], "823 easy")]
     base = {0: 0, 1: 0}
     for xi, h, label in notes:
@@ -268,11 +268,12 @@ def fig_benchmarks():
 
     ax = axes[1]
     turns = np.arange(1, 7)
-    keep = np.maximum(1 - 0.07 * turns, 0.35)
+    # builder rule: keep = 1 - min(0.07 t, 0.35), so the share plateaus at 0.65
+    keep = 1 - np.minimum(0.07 * turns, 0.35)
     ax.plot(turns, keep, marker="o", color="#B22222", lw=1.3, ms=3.8)
-    ax.fill_between(turns, 0.35, keep, color="#B22222", alpha=0.07)
-    ax.axhline(0.35, color="#555555", lw=0.7, ls="--")
-    ax.text(4.0, 0.365, "floor 0.35", fontsize=6.6, color="#444444", ha="left")
+    ax.fill_between(turns, 0.65, keep, color="#B22222", alpha=0.07)
+    ax.axhline(0.65, color="#555555", lw=0.7, ls="--")
+    ax.text(0.95, 0.555, "plateau 0.65 (t $\\geq$ 5)", fontsize=6.6, color="#444444", ha="left")
     for t, k in zip(turns, keep):
         ax.annotate(f"{k:.2f}", (t, k), textcoords="offset points", xytext=(0, 6),
                     ha="center", fontsize=6.6)
@@ -400,12 +401,12 @@ def fig_ablation():
     metrics = ["F1", "AUC", "nDCG@10", "MAP", "MRR", "XAIR@10", "MDS"]
     variants = ["MEIRA-no-memory", "MEIRA-no-decay", "MEIRA-no-xai"]
     labels = ["memory\nremoved", "decay\nremoved", "XAI head\nremoved"]
-    fig, axes = plt.subplots(1, 2, figsize=(W, 2.9))
+    fig, axes = plt.subplots(1, 2, figsize=(W, 2.35))
     im = None
     for ax, ds in zip(axes, [AGENT, CROSS]):
         grid = np.array([[ABL["deltas"][ds][v][m] for m in metrics] for v in variants])
         im = ax.imshow(grid, cmap="OrRd", aspect="auto", vmin=0, vmax=1.0)
-        ax.set_xticks(range(len(metrics)), metrics, rotation=40, ha="right", fontsize=7.2)
+        ax.set_xticks(range(len(metrics)), metrics, rotation=35, ha="right", fontsize=6.8)
         if ds == AGENT:
             ax.set_yticks(range(len(variants)), labels, fontsize=7.5)
         else:
@@ -534,12 +535,13 @@ def fig_ordering():
                     color=COLOR[m], label=SHORT[m].replace("\n", " "), zorder=3)
             ax.annotate(SHORT[m].replace("\n", " "), (len(metrics) - 1, ranks[-1]),
                         textcoords="offset points", xytext=(6, 0), fontsize=5.8,
-                        va="center", color=COLOR[m])
+                        va="center", color=COLOR[m], zorder=6,
+                        bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none"))
         ax.set_xticks(range(len(metrics)), metrics, fontsize=7.2)
         ax.set_yticks(range(1, 9))
         ax.invert_yaxis()
         ax.set_ylabel("rank (1 = best)")
-        ax.set_xlim(-0.15, len(metrics) - 0.35)
+        ax.set_xlim(-0.15, len(metrics) - 0.55)
         ax.set_title(("(a) " if r == 0 else "(c) ") + ds + ", rank paths", fontsize=8.2)
         ax.grid(axis="x", visible=False)
 

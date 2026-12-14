@@ -74,8 +74,10 @@ Label noise & 0.05 & 0.06 \\
 \caption{(a) Composition of the two corpora, from the builder statistics in
 \Cref{tab:datasets}: positives, hard negatives drawn from a sibling topic, and
 easy negatives. (b) Share of a topic's core vocabulary that the generator
-keeps at turn $t$, computed from the rule $1-\min(0.07t,\,0.35)$; the dashed
-line is the 0.35 floor. Later turns therefore carry fewer distinctive terms.}
+keeps at turn
+$t$, computed from the rule $1-\min(0.07t,\,0.35)$; the dashed line is the
+0.65 plateau, reached at turn 5, where the drop hits its 0.35 cap. Later turns
+therefore carry fewer distinctive terms.}
 \label{fig:bench}
 \end{figure}
 
@@ -167,8 +169,8 @@ which is what MDS reads.
 
 \Cref{tab:metrics} lists the 13 metrics that the tables report, with the
 implementation used for each. Six of them describe the ranked conversation
-pool (nDCG@5, nDCG@10, MAP, MAP@10, MRR, R-Prec), two describe the position of
-relevant documents at a shallow cutoff (P@5, P@10), three describe the
+pool (nDCG@5, nDCG@10, MAP, MAP@10, MRR, R-Prec), two are precision at a
+shallow cutoff (P@5, P@10), three describe the
 relevance probabilities as a classifier (F1, AUC, AP), and two are the
 proposed metrics of Section~\ref{sec:method}. Relevance is binary and each
 query holds one positive, which is why P@5 and P@10 sit at their ceiling for

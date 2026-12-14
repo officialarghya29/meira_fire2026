@@ -42,7 +42,8 @@ interquartile range, the line marks the median, and circles are outliers.}
 
 At $\alpha = 0.05$ the raw analysis finds 28 of 28 comparisons significant on
 both datasets for F1, nDCG@10 and MAP, and 27 of 28 for MRR. The one raw
-non-significant comparison is \textbf{BM25 against TF-IDF} under MRR, at
+non-significant comparison, on both datasets, is \textbf{BM25 against
+TF-IDF} under MRR, at
 $p = 0.3351$ on FIRE-AgentIR-2026 and $p = 0.1554$ on FIRE-CrossLingIR-2026.
 That near-tie never becomes significant at any threshold I test.
 
@@ -51,9 +52,9 @@ corrected counts equal the raw counts on every metric and dataset: 28/28 for
 F1, nDCG@10 and MAP, 27/28 for MRR. Holm applies its smallest multipliers,
 1 or 2, to the largest raw $p$-values, so the marginal comparisons still pass;
 one example is MRR on FIRE-AgentIR-2026, which moves from $p = 0.0236$ to
-0.0472. Bonferroni is harsher, and the pairs it drops are exactly the eight
-in \Cref{tab:lost-pairs}. \Cref{tab:corr-counts} gives the counts;
-\Cref{tab:lost-pairs} lists the eight lost pair-instances.
+0.0472. Bonferroni is harsher. \Cref{tab:corr-counts} gives the counts for
+every metric and dataset, and \Cref{tab:lost-pairs} lists the eight pairs it
+drops.
 
 \begin{table}[tb]
 \centering

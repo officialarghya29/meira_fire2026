@@ -21,8 +21,8 @@ decision), FAIL (not met).
 | 11 | Discussion | PASS | Section 7, four subsections including limitations. |
 | 12 | Conclusion and Future Work | PASS | Section 8. |
 | 13 | Acknowledgements | PASS | Credits Prof. Rajdeep Chatterjee, matching the guidance line on the title page. |
-| 14 | Funding statement | WARN | Present, bracketed confirmation needed. |
-| 15 | Conflict of interest | WARN | Present, bracketed confirmation needed. |
+| 14 | Funding statement | WARN | Full statement present; the author should confirm it. |
+| 15 | Conflict of interest | WARN | Full statement present; the author should confirm it. |
 | 16 | Data and code availability | PASS | Section with the repository URL and the reproduction route. |
 | 17 | References | PASS | 20 entries, numeric, all cited. |
 
@@ -48,6 +48,8 @@ decision), FAIL (not met).
 | 13c | Schematics not presented as evidence | PASS | Figs. 1 and 3 are captioned as design drawings. |
 | 13d | No fabricated curves | PASS | Confusion matrix, PR curve, ROC curve and loss curves are omitted because no per-sample scores or training runs are archived. |
 | 13e | Visual consistency | PASS | One typeface, one palette, 300 dpi, no in-figure titles, panel labels (a)-(d). |
+| 13f | Figure data match the code | PASS | The turn-difficulty curve now follows `_build_agent_text()`, and every other plotted value is read from `results/`. |
+| 13g | Undefined metric cells marked | PASS | The 0.000 cells for XAIR@10 and MDS are flagged as a convention in Section 5.2 and in the three ablation tables. |
 | 14 | Equations formatted and referenced | PASS | Equations 1 and 2, numbered, symbols defined. |
 | 15 | Citations complete | PASS | 0 undefined citations or references. |
 | 16 | References verifiable | PASS (inherited) | The 20 entries were verified in the original project; four internal notes were removed and nothing was added. |
@@ -66,9 +68,9 @@ decision), FAIL (not met).
 |---|---|---|
 | Original backup | `original/main_v2_original.tex`, `.pdf` | Done (byte-identical) |
 | Editable manuscript | `main.tex`, `sections/*.tex` | Done |
-| Figures | `figures/fig01`-`fig12` at 300 dpi, plus `scripts/make_journal_figures.py` | Done |
+| Figures | 12 named PNGs in `figures/` at 300 dpi, plus `scripts/make_journal_figures.py` | Done |
 | Tables | `sections/tab_*.tex`, plus the capability and metric tables | Done |
-| Final PDF | `mainv2_journal_manuscript.pdf` | Done (18 pages) |
+| Final PDF | `mainv2_journal_manuscript.pdf` | Done (22 pages) |
 | Proofreading and formatting report | `REVISION_REPORT.md` | Done |
 | Readiness checklist | `QUALITY_CHECKLIST.md` | This file |
 
@@ -78,7 +80,8 @@ decision), FAIL (not met).
 2. Regenerate every number from trained checkpoints, and delete the abstract
    sentence that discloses the harness.
 3. Add ORCID identifiers and confirm the funding, conflict-of-interest and
-   generative-AI statements.
+generative-AI statements (the bracketed notes are gone; the wording is now a
+full declaration you can accept or change).
 4. Confirm the author list and the acknowledgement wording.
 5. Run your own plagiarism check.
 6. Read the PDF once yourself and rewrite any sentence that does not sound

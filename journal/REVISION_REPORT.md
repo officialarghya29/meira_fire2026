@@ -227,6 +227,49 @@ dark red cells, the seed-variance tick labels crowded each other, the forest
 plot pushed its t labels outside the frame, and the pipeline stage text
 overflowed its box.
 
+## 9b. Second deep-scan pass
+
+A third check re-read every page, recomputed the dataset statistics from
+`datasets_fire.py`, and re-diffed all 114 leaderboard cells against
+`sota.json` (0 mismatches).
+
+| What was checked | Result |
+|---|---|
+| Corpus statistics (Table 2) rebuilt at `n_convs=350` / `200` | identical: 8,400 / 3,200 samples, 2,302 / 920 positives, 4,094 / 1,457 hard negatives, 67.1 / 63.9 percent |
+| Citation numbering against first appearance | sequential, 20 of 20 |
+| Labels: every figure and table is referenced, and no reference is dangling | clean |
+| Prose relative gains (+11.7, +14.6, +3.4, +3.2 percent) | recomputed |
+| Baseline ordering claim (ColBERT > Dense-IR > BM25 >= TF-IDF except AP) | true on all 13 reported metrics |
+| Ablation ordering memory > decay > XAI on F1, AUC, nDCG@10, MAP, MRR | true on both datasets |
+| Encoding: "---" and the 0.000 cells | one convention clarified (see item 5) |
+
+Corrections made in this pass:
+
+1. **Figure 2(b) plotted the wrong rule.** The curve used
+   `max(1 - 0.07t, 0.35)` instead of the builder's `1 - min(0.07t, 0.35)`, so
+   turns 5 and 6 read 0.65 and 0.58 instead of 0.65 and 0.65, and the dashed
+   line was labelled "floor 0.35" on a share axis. The curve, the dashed line
+   and the caption now match `_build_agent_text()`.
+2. **Figure 11 label collision.** The dashed light-grey line for the two
+   fragile systems ran through the "BM25" and "TF-IDF" labels. The labels now
+   carry a white background box and sit further from the axis edge.
+3. **Figure 5 caption range.** It said XAIR@10 stays between 0.85 and 0.87,
+   which is true for no-memory and no-decay but not for MEIRA-full (0.894).
+4. **The 0.000 cells are a convention, not a measurement.** `XAIR@10` and
+   `MDS` are absent from the JSON for the variant that removes their
+   component, and the scripts fill the gap with 0 or read it as a missing key
+   in the delta. Text, the three ablation tables and the figures now say so.
+5. **Table 9 row order** now follows the F1 ordering used in Section 5.2 and
+   in the heatmap (memory, then decay, then XAI), instead of the registry
+   order.
+6. **Small wording fixes**: the antecedent in Section 2.6, the "13 metrics"
+   claim in Section 5.1 (two of them are MEIRA-only), P@5/P@10 described as
+   precision rather than position, the repeated "eight" in Section 6.2, the
+   "none of them" in Section 8.1, and the pipeline box label.
+7. **The bracketed placeholder notes are gone** from Funding, Conflict of
+   interest and the AI-use statement. The declarations are now complete
+   sentences the author can amend if needed.
+
 ## 10. Verification
 
 - `tectonic main.tex`: 0 errors, 0 overfull boxes, 0 undefined references or
@@ -234,13 +277,13 @@ overflowed its box.
 - Number fidelity: every numeric value of the original tables appears in the
   new PDF. The only script misses are hyphenation artefacts such as
   `0.0105--0.0458`.
-- Abstract: 237 words. Keywords: 8. References: 20. Tables: 11.
+- Abstract: 235 words. Keywords: 8. References: 20. Tables: 11.
   Figures: 12. Every figure and table is referenced in the text.
-- Visual check of pages 1, 6, 8, 9, 12, 13, 15, 16, 18, 19 and 22: the title
-  page, the architecture diagram, both benchmark panels, the pipeline, the
-  leaderboard, the proposed-metric bars, the ablation heatmap, the rank
-  paths, the forest plot and the reference list all render without clipping
-  or overlap.
+- Visual check of every page after the second deep scan: the title page, the
+  architecture diagram, both benchmark panels, the pipeline, the leaderboard,
+  the proposed-metric bars, the ablation heatmap, the fold boxes, the rank
+  paths, the forest plot, the sensitivity plot and the reference list render
+  without clipping or overlap.
 - I did not read all 22 pages line by line. A final read-through by the
   author is still needed.
 

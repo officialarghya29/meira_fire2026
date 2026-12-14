@@ -6,8 +6,9 @@
 
 MEIRA-full is compared with four baselines that cover the lexical and neural
 families: BM25 and TF-IDF on the lexical side, Dense-IR and ColBERT-like on the
-neural side. All systems run on both datasets and all 13 metrics;
-\Cref{tab:sota-agent,tab:sota-cross} give the full leaderboards.
+neural side. All systems run on both datasets, and
+\Cref{tab:sota-agent,tab:sota-cross} give the full leaderboards over the 13
+metric slots.
 
 \textbf{MEIRA-full comes first on every ranking metric, on both datasets.} On
 FIRE-AgentIR-2026 it reaches F1 = 0.826$\pm$0.015 against 0.740$\pm$0.013 for
@@ -26,8 +27,8 @@ systems are effectively tied, with P@10 = 0.101$\pm$0.001 on
 FIRE-AgentIR-2026 and 0.074$\pm$0.002 on FIRE-CrossLingIR-2026, so the claim
 is about ranking quality rather than raw precision. XAIR@10 and MDS are
 defined only for MEIRA variants, because the baselines have no attribution
-head and no memory bank; those cells read ``---'' by construction and no
-penalty follows from them.
+head and no memory bank, so those cells read ``---'' by construction and the
+missing cells carry no penalty.
 
 The margins are not noise. A paired $t$-test on nDCG@10 against the best
 baseline gives $t = 20.120$ on FIRE-AgentIR-2026 and $t = 13.058$ on
@@ -61,9 +62,9 @@ and overlap slightly on MRR.}
 \includegraphics[width=\textwidth]{figures/novel_metrics.png}
 \caption{The two proposed metrics for the four MEIRA variants, ten-seed means
 with one standard deviation. (a) XAIR@10 falls to 0.00 once the attribution
-head is removed, and stays between 0.85 and 0.87 otherwise. (b) MDS falls to 0.00 once
-the memory bank is removed. The bars separate the components that the ranking
-metrics do not see.}
+head is removed, and stays at 0.85 or above for the three variants that keep
+it (0.850 to 0.894). (b) MDS falls to 0.00 once the memory bank is removed.
+The bars separate the components that the ranking metrics do not see.}
 \label{fig:novel}
 \end{figure}
 
@@ -104,14 +105,18 @@ $\alpha = 0.05$ (Section~\ref{sec:rob}).
 either other part on every ranking metric, with $\Delta$F1 = +0.110 on
 FIRE-AgentIR-2026 and +0.124 on FIRE-CrossLingIR-2026. The memory diversity
 score drops from 1.000 to 0.000 on both datasets ($\Delta$MDS = +1.000), which
-is the signature of mode collapse: without the bank the agent stops spreading
-its retrievals across memory states.
+is the signature of mode collapse: without the bank the agent has no memory
+states to spread its retrievals across.
 
 \textbf{The attribution head carries XAIR@10.} Without it, XAIR@10 falls from
 0.894 and 0.886 to 0.000, a delta of +0.894 and +0.886. Ranking quality moves
 much less ($\Delta$F1 = +0.049 and +0.054). The head is better described as
 the part that makes retrievals explainable than as the part that drives
-ranking.
+ranking. The zeros in \Cref{tab:abl-agent,tab:abl-cross,tab:deltas} are a
+convention, not a measurement: XAIR@10 and MDS are undefined for the variant
+that removes their component, and the harness records 0.000 for a variant that
+produces no attribution or no slot access, so the delta against the full model
+is the full value of the metric.
 
 \textbf{Decay is a consistent second.} Its removal costs $\Delta$F1 = +0.078
 and +0.086. Every component removal degrades every ranking metric on both
